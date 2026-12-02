@@ -1,5 +1,5 @@
 // Iniciais mostradas no avatar de quem não tem foto: 1ª letra do primeiro nome + 1ª do último
-// ("Rafael Souza" -> "RS", "Ana de Souza Lima" -> "AL"). Nome de uma palavra só usa as 2 primeiras letras
+// ("Gabriel Santos" -> "GS", "Ana de Souza Lima" -> "AL"). Nome de uma palavra só usa as 2 primeiras letras
 // ("bruno" -> "BR"). Trata acentos e letras fora do BMP como um caractere só.
 export const iniciaisDoNome = (nome, padrao = '?') => {
     const partes = String(nome ?? '')

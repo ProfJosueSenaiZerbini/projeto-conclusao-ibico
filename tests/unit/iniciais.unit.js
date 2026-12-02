@@ -6,7 +6,7 @@ import { iniciaisDoNome } from '../../services/iniciais.js';
 
 describe('iniciaisDoNome', () => {
     const casos = [
-        ['Rafael Souza', 'RS', 'nome e sobrenome'],
+        ['Gabriel Santos', 'GS', 'nome e sobrenome'],
         ['Carla Mendes', 'CM', 'nome e sobrenome'],
         ['Ana de Souza Lima', 'AL', 'primeiro e último nome, ignorando o meio'],
         ['bruno', 'BR', 'uma palavra só usa as 2 primeiras letras'],
