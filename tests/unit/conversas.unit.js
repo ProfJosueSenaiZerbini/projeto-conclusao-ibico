@@ -82,7 +82,7 @@ describe('GET /conversas', () => {
     test('contratante: filtra por candidaturas Aceito do próprio bico e monta a lista', async () => {
         const banco = bancoCom([
             linha(),
-            linha({ candidatura_id: 5, outro_nome: 'Rafael Souza', ultima_texto: null, ultima_remetente_id: null })
+            linha({ candidatura_id: 5, outro_nome: 'Gabriel Santos', ultima_texto: null, ultima_remetente_id: null })
         ]);
         const res = criarRes();
 

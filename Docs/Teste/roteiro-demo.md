@@ -41,8 +41,8 @@ O que fazer: ver o feed, candidatar-se a um bico aberto e acompanhar a resposta 
 | --- | --- | --- | --- |
 | Carla Mendes | `contratante@demo.com` | Contratante | Contratante principal, com bicos em todos os estados e carteira movimentada. |
 | Beatriz Nogueira | `contratante.semsaldo@demo.com` | Contratante | Saldo zerado; o bico de R$ 200,00 não pode ser aceito. |
-| Marcos Oliveira | `contratante.outro@demo.com` | Contratante | Quem mais contratou, com histórico, bicos em andamento e vagas abertas. |
-| Rafael Souza | `trabalhador.experiente@demo.com` | Trabalhador | Experiente, com várias avaliações, foto e sino sem avisos novos. |
+| Marcos Oliveira | `contratante.outro@demo.com` | Contratante | Quem mais contratou, com histórico, bicos em andamento (inclusive o garçom da sexta com o Gabriel) e vagas abertas. |
+| Gabriel Santos | `trabalhador.experiente@demo.com` | Trabalhador | Experiente, com várias avaliações, foto, o garçom da sexta em andamento e sino sem avisos novos. |
 | Juliana Lima | `trabalhador.novo@demo.com` | Trabalhador | Iniciante, com o primeiro bico concluído, uma avaliação e candidaturas pendentes. |
 | Diego Santos | `trabalhador.aceito@demo.com` | Trabalhador | Bico em andamento com chat e várias notificações não lidas. |
 
@@ -58,7 +58,7 @@ Entre com `contratante@demo.com` escolhendo Contratar.
 6. **Meu Perfil** e "Ver como os outros veem meu perfil".
 7. **Publicar Bico** digitando um CEP.
 
-## 5. Passeio como trabalhador (Rafael)
+## 5. Passeio como trabalhador (Gabriel)
 
 Entre com `trabalhador.experiente@demo.com` escolhendo Trabalhar.
 
@@ -72,7 +72,8 @@ Entre com `trabalhador.experiente@demo.com` escolhendo Trabalhar.
 ## 6. O que cada outra conta mostra
 
 - **Beatriz:** saldo zerado e alerta de "Saldo insuficiente" ao tentar aceitar o bico de R$ 200,00.
-- **Marcos:** quem mais contratou; perfil público com as avaliações do Rafael.
+- **Marcos:** quem mais contratou; perfil público com as avaliações do Gabriel.
+- **Marcos e Gabriel:** "Garçom extra para sexta à noite" (próxima sexta, 18:00, R$ 150,00 reservados) Em andamento, com a conversa do chat pronta. Finalizar e avaliar fica para fazer ao vivo.
 - **Juliana:** iniciante com o primeiro bico concluído e uma única avaliação.
 - **Diego:** bico em andamento com chat e várias notificações não lidas.
 
@@ -104,17 +105,19 @@ Aceitar, cancelar, finalizar, avaliar e trocar foto alteram o banco de demonstra
 |  |  |  | Bicos > aba Concluídos > "Limpeza de caixa d'água" (avaliada dos dois lados) e aba Cancelados > "Troca de lâmpadas da garagem" (cancelado aberto, sem estorno). A carteira tem o extrato de adição e pagamento, com saldo R$ 0,00. | CT13, CT14, CT17 |
 | Outro contratante (Marcos Oliveira) | `contratante.outro@demo.com` | `ibico123` | Perfil público dele: avaliações recebidas do trabalhador experiente. Quem mais contratou, com vagas abertas no feed dos trabalhadores. | CT17, CT19, CT23 |
 |  |  |  | Bicos: "Montagem de rack na sala" e "Lavagem de calçada e quintal" Em andamento (valores reservados), "Poda de cerca viva" aberto e "Limpeza de calha" na aba Cancelados. | CT08, CT14, CT15 |
-| Trabalhador com bom histórico (Rafael Souza) | `trabalhador.experiente@demo.com` | `ibico123` | Perfil público: média 4,8 e reputação (4 avaliações recebidas, de bicos concluídos). Candidato Pendente em "Montagem de guarda-roupa". | CT19, CT23, CT24 |
+|  |  |  | Bicos > "Garçom extra para sexta à noite" (próxima sexta, 18:00, Em andamento com o Gabriel, R$ 150,00 reservados): o chat já tem a conversa combinando o horário. Ao vivo: Finalizar (R$ 150,00 creditados ao Gabriel) e avaliar. | CT12, CT10, CT13 |
+| Trabalhador com bom histórico (Gabriel Santos) | `trabalhador.experiente@demo.com` | `ibico123` | Perfil público: média 4,8 e reputação (4 avaliações recebidas, de bicos concluídos). Candidato Pendente em "Montagem de guarda-roupa". | CT19, CT23, CT24 |
+|  |  |  | Histórico > Em andamento: "Garçom extra para sexta à noite" do Marcos, com a conversa no chat (chegar às 17h30, entrar pelos fundos). Depois de o Marcos finalizar ao vivo: o crédito de R$ 150,00 na carteira e a avaliação do contratante. | CT12, CT13, CT17 |
 |  |  |  | Histórico: bicos finalizados com a nota que ele deu aos contratantes. | CT17 |
 |  |  |  | Tem foto de perfil (avatar vinho): aparece no Meu Perfil dele e no perfil público (a Carla abre pelo nome dele na lista de candidatos). | CT27 |
 |  |  |  | Sino sem notificações novas (os aceites antigos já foram lidos). Deixe esta conta aberta noutra janela (anônima) e clique uma vez na página: quando a Carla aceitar ou recusar em "Montagem de guarda-roupa", em até 20 s chega o aviso com som e o contador do sino. | CT28 |
 | Trabalhadora iniciante (Juliana Lima) | `trabalhador.novo@demo.com` | `ibico123` | Perfil público com uma única avaliação (a da Beatriz na caixa d’água), sem indicadores fictícios. Candidata a bicos pelo feed (ex.: "Poda de cerca viva") e vê o endereço completo só depois de aceita. | CT07, CT24, CT26 |
-|  |  |  | Sem foto: o perfil mostra as iniciais "JL". Também está Pendente em "Montagem de guarda-roupa": se a Carla aceitar o Rafael, ela recebe "Vaga preenchida". | CT27, CT28 |
+|  |  |  | Sem foto: o perfil mostra as iniciais "JL". Também está Pendente em "Montagem de guarda-roupa": se a Carla aceitar o Gabriel, ela recebe "Vaga preenchida". | CT27, CT28 |
 | Trabalhador aceito no bico em andamento (Diego Santos) | `trabalhador.aceito@demo.com` | `ibico123` | Depois de a Carla finalizar "Ajudante para evento": Histórico > aba Concluídos > Abrir conversa (o chat continua liberado, com envio de mensagens) e Ver detalhes (endereço completo liberado). Avaliar a contratante; a nota aparece no perfil público da Carla. | CT12, CT17, CT26 |
 |  |  |  | No detalhe de bicos em que ele não foi aceito (ex.: "Montagem de guarda-roupa"), o endereço aparece só com a região (bairro/cidade). | CT26 |
 |  |  |  | Sino com várias notificações não lidas (aceites da Carla, "Bico cancelado" da Instalação de prateleiras e vagas preenchidas). Abrir o painel marca como lidas; cada uma leva ao bico. | CT28 |
 |  |  |  | Histórico: "Ajudante para evento" Em andamento (com chat), concluídos e recusados (ex.: "Montagem de rack na sala"). Candidato Pendente em "Manutenção do portão da escola". | CT12, CT17 |
-| Professor Contratante | `professor.contratante@demo.com` | `ibico123` | Bicos > "Manutenção do portão da escola" (Aberto, 2 candidatos Pendentes: Rafael e Diego, com mensagem e nota): aceitar um (reserva de R$ 120,00 e recusa automática do outro) ou recusar. | CT08, CT19, CT21 |
+| Professor Contratante | `professor.contratante@demo.com` | `ibico123` | Bicos > "Manutenção do portão da escola" (Aberto, 2 candidatos Pendentes: Gabriel e Diego, com mensagem e nota): aceitar um (reserva de R$ 120,00 e recusa automática do outro) ou recusar. | CT08, CT19, CT21 |
 |  |  |  | Bicos > "Pintura da sala de aula" (Em andamento com o Professor Trabalhador): conversar no chat e Finalizar (R$ 150,00 creditados) e avaliar. | CT12, CT10, CT13 |
 |  |  |  | Aba Concluídos > "Organização do almoxarifado" (avaliado dos dois lados) e aba Cancelados > "Limpeza do laboratório" (cancelado aberto). Carteira com adição de R$ 1.000,00, pagamento e reserva; foto de perfil azul. | CT14, CT17, CT27 |
 |  |  |  | Publicar Bico com CEP (offline, 01310-100): rua, bairro, cidade e UF preenchidos sozinhos. | CT05, CT25 |

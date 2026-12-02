@@ -43,7 +43,7 @@ app.locals.formatarMoedaBRL = (valor) => {
         currency: 'BRL'
     }).format(Number.isFinite(numero) ? numero : 0);
 };
-// Iniciais do avatar de quem não tem foto ("Rafael Souza" -> "RS").
+// Iniciais do avatar de quem não tem foto ("Gabriel Santos" -> "GS").
 app.locals.iniciaisDoNome = iniciaisDoNome;
 
 // Middlewares
@@ -113,7 +113,7 @@ app.use(tratarErro);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`ta rodando? http://localhost:${PORT}`);
+    console.log(`iBico rodando em http://localhost:${PORT}`);
     if (modoCepFalso()) {
         console.warn('⚠️  CEP_FAKE=1: os CEPs são consultados num provedor falso em memória (modo de teste).');
     }
