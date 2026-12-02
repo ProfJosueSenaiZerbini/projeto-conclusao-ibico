@@ -55,14 +55,14 @@ const USUARIOS = {
         nome: 'Marcos Oliveira',
         email: 'contratante.outro@demo.com',
         cpf: cpfValido('529173846'),
-        idade: '45',
+        idade: '38',
         tipo: 'contratante'
     },
     rafael: {
-        nome: 'Rafael Souza',
+        nome: 'Gabriel Santos',
         email: 'trabalhador.experiente@demo.com',
         cpf: cpfValido('617284953'),
-        idade: '27',
+        idade: '24',
         tipo: 'trabalhador'
     },
     juliana: {
@@ -412,7 +412,7 @@ const COLA = [
         ]
     },
     {
-        conta: 'Trabalhador com bom histórico (Rafael Souza)',
+        conta: 'Trabalhador com bom histórico (Gabriel Santos)',
         email: USUARIOS.rafael.email,
         testes: [
             {
@@ -442,7 +442,7 @@ const COLA = [
                 ct: 'CT07, CT24, CT26'
             },
             {
-                texto: 'Sem foto: o perfil mostra as iniciais "JL". Também está Pendente em "Montagem de guarda-roupa": se a Carla aceitar o Rafael, ela recebe "Vaga preenchida".',
+                texto: 'Sem foto: o perfil mostra as iniciais "JL". Também está Pendente em "Montagem de guarda-roupa": se a Carla aceitar o Gabriel, ela recebe "Vaga preenchida".',
                 ct: 'CT27, CT28'
             }
         ]
@@ -474,7 +474,7 @@ const COLA = [
         email: USUARIOS.profContratante.email,
         testes: [
             {
-                texto: 'Bicos > "Manutenção do portão da escola" (Aberto, 2 candidatos Pendentes: Rafael e Diego, com mensagem e nota): aceitar um (reserva de R$ 120,00 e recusa automática do outro) ou recusar.',
+                texto: 'Bicos > "Manutenção do portão da escola" (Aberto, 2 candidatos Pendentes: Gabriel e Diego, com mensagem e nota): aceitar um (reserva de R$ 120,00 e recusa automática do outro) ou recusar.',
                 ct: 'CT08, CT19, CT21'
             },
             {
@@ -586,7 +586,7 @@ O que fazer: ver o feed, candidatar-se a um bico aberto e acompanhar a resposta 
 | Carla Mendes | ${e('carla')} | Contratante | Contratante principal, com bicos em todos os estados e carteira movimentada. |
 | Beatriz Nogueira | ${e('beatriz')} | Contratante | Saldo zerado; o bico de R$ 200,00 não pode ser aceito. |
 | Marcos Oliveira | ${e('marcos')} | Contratante | Quem mais contratou, com histórico, bicos em andamento e vagas abertas. |
-| Rafael Souza | ${e('rafael')} | Trabalhador | Experiente, com várias avaliações, foto e sino sem avisos novos. |
+| Gabriel Santos | ${e('rafael')} | Trabalhador | Experiente, com várias avaliações, foto e sino sem avisos novos. |
 | Juliana Lima | ${e('juliana')} | Trabalhador | Iniciante, com o primeiro bico concluído, uma avaliação e candidaturas pendentes. |
 | Diego Santos | ${e('diego')} | Trabalhador | Bico em andamento com chat e várias notificações não lidas. |
 
@@ -602,7 +602,7 @@ Entre com ${e('carla')} escolhendo Contratar.
 6. **Meu Perfil** e "Ver como os outros veem meu perfil".
 7. **Publicar Bico** digitando um CEP.
 
-## 5. Passeio como trabalhador (Rafael)
+## 5. Passeio como trabalhador (Gabriel)
 
 Entre com ${e('rafael')} escolhendo Trabalhar.
 
@@ -616,7 +616,7 @@ Entre com ${e('rafael')} escolhendo Trabalhar.
 ## 6. O que cada outra conta mostra
 
 - **Beatriz:** saldo zerado e alerta de "Saldo insuficiente" ao tentar aceitar o bico de R$ 200,00.
-- **Marcos:** quem mais contratou; perfil público com as avaliações do Rafael.
+- **Marcos:** quem mais contratou; perfil público com as avaliações do Gabriel.
 - **Juliana:** iniciante com o primeiro bico concluído e uma única avaliação.
 - **Diego:** bico em andamento com chat e várias notificações não lidas.
 
@@ -809,7 +809,7 @@ async function main() {
 
         console.log('> Candidaturas, aceites, finalizações, avaliações e chat...');
 
-        // Histórico do trabalhador experiente (Rafael) com o Marcos: 4 bicos concluídos e avaliados.
+        // Histórico do trabalhador experiente (Gabriel) com o Marcos: 4 bicos concluídos e avaliados.
         const historico = [
             [
                 'h1',
@@ -821,7 +821,7 @@ async function main() {
             [
                 'h2',
                 5,
-                'Rafael refez a parede com capricho e deixou a sala limpa. Recomendo!',
+                'Gabriel refez a parede com capricho e deixou a sala limpa. Recomendo!',
                 4,
                 'Tudo combinado foi cumprido, só atrasou o acesso.'
             ],
@@ -874,14 +874,14 @@ async function main() {
             if (!r.ok()) throw new Error(`mensagem de ${quem}: HTTP ${r.status()}`);
         }
 
-        // a) aberto com 2 candidatos Pendentes (Rafael e Juliana); b) aberto sem candidatos (nada a fazer).
+        // a) aberto com 2 candidatos Pendentes (Gabriel e Juliana); b) aberto sem candidatos (nada a fazer).
         await candidatar('rafael', 'a', 'Monto móveis há 3 anos e levo parafusadeira própria.');
         await candidatar('juliana', 'a', 'Tenho experiência com montagem de guarda-roupas de várias marcas.');
 
         // Beatriz (sem saldo): aberto com 1 candidato Pendente.
         await candidatar('juliana', 'semSaldo', 'Faço acabamento de bancadas e levo as ferramentas.');
 
-        // bz1) Beatriz: Juliana é aceita (Rafael recusado automaticamente), finaliza e os dois se avaliam.
+        // bz1) Beatriz: Juliana é aceita (Gabriel recusado automaticamente), finaliza e os dois se avaliam.
         await candidatar('juliana', 'bz1', "Já lavei várias caixas d'água e levo os produtos de limpeza.");
         await candidatar('rafael', 'bz1', 'Posso fazer a limpeza no mesmo dia, com equipamento próprio.');
         await aceitar('beatriz', 'bz1', 'juliana');
@@ -892,7 +892,7 @@ async function main() {
         // bz2) Beatriz cancela aberto.
         await cancelar('beatriz', 'bz2', 'Resolvi trocar eu mesma.');
 
-        // h5) Marcos aceita o Rafael (Diego e Juliana recusados): fica Em andamento.
+        // h5) Marcos aceita o Gabriel (Diego e Juliana recusados): fica Em andamento.
         await candidatar('rafael', 'h5', 'Já montei vários racks e levo furadeira e nível.');
         await candidatar('diego', 'h5', 'Tenho disponibilidade nesse dia e experiência com montagem.');
         await candidatar('juliana', 'h5', 'Monto móveis e organizo os cabos com braçadeiras.');
@@ -938,7 +938,7 @@ async function main() {
         // p4) professor cancela aberto.
         await cancelar('profContratante', 'p4', 'O laboratório já foi limpo pela equipe.');
 
-        // Fotos de perfil (rota /perfil/foto): Carla, Rafael e as contas do professor têm foto; os outros aparecem
+        // Fotos de perfil (rota /perfil/foto): Carla, Gabriel e as contas do professor têm foto; os outros aparecem
         // com as iniciais. Avatares gerados pelo próprio script (silhueta sobre fundo de cor), nenhuma foto real.
         console.log('> Fotos de perfil (rota /perfil/foto)...');
         for (const [chave, cores] of [
@@ -959,7 +959,7 @@ async function main() {
             if (!foto) throw new Error(`foto de ${chave}: não foi gravada (veja o alerta em /perfil)`);
         }
 
-        // Notificações: o Rafael já leu os aceites antigos do Marcos (rota /notificacoes/lidas), para o aviso ao
+        // Notificações: o Gabriel já leu os aceites antigos do Marcos (rota /notificacoes/lidas), para o aviso ao
         // vivo do aceite na "Montagem de guarda-roupa" se destacar. O Diego fica com as dele não lidas.
         console.log('> Notificações (rotas /notificacoes e /notificacoes/lidas)...');
         const notificacoesDe = async (chave) => {
@@ -977,7 +977,7 @@ async function main() {
                 headers: { Accept: 'application/json' },
                 failOnStatusCode: false
             });
-            esperar(r, 200, 'marcar notificações do Rafael como lidas');
+            esperar(r, 200, 'marcar notificações do Gabriel como lidas');
         }
         for (const chave of ['rafael', 'juliana', 'diego']) {
             const { naoLidas } = await notificacoesDe(chave);
