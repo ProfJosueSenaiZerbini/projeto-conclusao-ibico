@@ -223,7 +223,7 @@ describe('migrador: controle de versão', () => {
     });
 });
 
-describe('migrador: primeira execução (sem versao_banco) confere o schema das migrações 001 a 005', () => {
+describe('migrador: migrações 001 a 005 ainda não registradas são conferidas pelo schema', () => {
     test('banco antigo com tudo aplicado: cria versao_banco, só registra 001 a 005 e não executa nenhuma', async () => {
         const { banco, estado } = criarBancoFalso(SCHEMA_COMPLETO);
 
@@ -245,6 +245,25 @@ describe('migrador: primeira execução (sem versao_banco) confere o schema das 
         const resultado = await migrar({ banco, arquivos: arquivosBase() });
 
         assert.deepEqual(resultado.registradas, nomes(arquivosBase()));
+        assert.deepEqual(resultado.aplicadas, []);
+        assert.deepEqual(estado.executados, []);
+        assert.deepEqual([...estado.versoes.keys()].sort(), nomes(arquivosBase()));
+    });
+
+    test('versao_banco só com 001 e 002 (execução interrompida) e schema completo: só registra 003 a 005, sem executar nada', async () => {
+        const { banco, estado } = criarBancoFalso({
+            ...SCHEMA_COMPLETO,
+            versoes: ['001_estorno.sql', '002_avaliacao_bidirecional.sql']
+        });
+
+        const resultado = await migrar({ banco, arquivos: arquivosBase() });
+
+        assert.deepEqual(resultado.jaAplicadas, ['001_estorno.sql', '002_avaliacao_bidirecional.sql']);
+        assert.deepEqual(resultado.registradas, [
+            '003_endereco_bico.sql',
+            '004_foto_perfil.sql',
+            '005_notificacoes.sql'
+        ]);
         assert.deepEqual(resultado.aplicadas, []);
         assert.deepEqual(estado.executados, []);
         assert.deepEqual([...estado.versoes.keys()].sort(), nomes(arquivosBase()));

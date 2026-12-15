@@ -67,22 +67,22 @@ export async function migrar({ banco, arquivos, log = () => {} }) {
     const ordenados = [...arquivos].sort((a, b) => (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0));
     const resultado = { aplicadas: [], registradas: [], jaAplicadas: [] };
 
-    // Primeira execução: sem versao_banco, ou com ela vazia (a primeira execução pode ter sido interrompida
-    // antes de registrar). Nesse caso confere as migrações antigas pelo schema.
+    // Sem versao_banco (banco antigo): cria a tabela. Com ela, só lê o que já foi registrado.
     const existia = await existeTabela(banco, 'versao_banco');
     if (!existia) await banco.executar(CRIAR_VERSAO_BANCO);
 
     const registradasNoBanco = new Set(
         existia ? (await banco.consultar('SELECT nome FROM versao_banco')).map((l) => l.nome) : []
     );
-    const primeiraExecucao = registradasNoBanco.size === 0;
 
     for (const { nome, sql } of ordenados) {
         if (registradasNoBanco.has(nome)) {
             resultado.jaAplicadas.push(nome);
             continue;
         }
-        if (primeiraExecucao && (await jaEstaNoSchema(banco, nome))) {
+        // As migrações 001 a 005 ainda não registradas são conferidas pelo schema (não só na primeira execução):
+        // se a primeira execução parou no meio, as que já estavam no banco não são aplicadas de novo.
+        if (await jaEstaNoSchema(banco, nome)) {
             await registrar(banco, nome);
             resultado.registradas.push(nome);
             log(`${nome}: já estava no banco, só registrada`);
