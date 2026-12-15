@@ -239,6 +239,17 @@ describe('migrador: primeira execução (sem versao_banco) confere o schema das 
         );
     });
 
+    test('versao_banco existe mas está vazia (primeira execução interrompida): confere o schema e só registra', async () => {
+        const { banco, estado } = criarBancoFalso({ ...SCHEMA_COMPLETO, versoes: [] });
+
+        const resultado = await migrar({ banco, arquivos: arquivosBase() });
+
+        assert.deepEqual(resultado.registradas, nomes(arquivosBase()));
+        assert.deepEqual(resultado.aplicadas, []);
+        assert.deepEqual(estado.executados, []);
+        assert.deepEqual([...estado.versoes.keys()].sort(), nomes(arquivosBase()));
+    });
+
     test('banco que ficou sem a 001 (ENUM sem ESTORNO): aplica só a 001 e registra as outras', async () => {
         const { banco, estado } = criarBancoFalso({
             ...SCHEMA_COMPLETO,

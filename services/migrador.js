@@ -67,13 +67,15 @@ export async function migrar({ banco, arquivos, log = () => {} }) {
     const ordenados = [...arquivos].sort((a, b) => (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0));
     const resultado = { aplicadas: [], registradas: [], jaAplicadas: [] };
 
-    // Primeira execução: cria o controle de versão e confere as migrações antigas pelo schema.
-    const primeiraExecucao = !(await existeTabela(banco, 'versao_banco'));
-    if (primeiraExecucao) await banco.executar(CRIAR_VERSAO_BANCO);
+    // Primeira execução: sem versao_banco, ou com ela vazia (a primeira execução pode ter sido interrompida
+    // antes de registrar). Nesse caso confere as migrações antigas pelo schema.
+    const existia = await existeTabela(banco, 'versao_banco');
+    if (!existia) await banco.executar(CRIAR_VERSAO_BANCO);
 
     const registradasNoBanco = new Set(
-        primeiraExecucao ? [] : (await banco.consultar('SELECT nome FROM versao_banco')).map((l) => l.nome)
+        existia ? (await banco.consultar('SELECT nome FROM versao_banco')).map((l) => l.nome) : []
     );
+    const primeiraExecucao = registradasNoBanco.size === 0;
 
     for (const { nome, sql } of ordenados) {
         if (registradasNoBanco.has(nome)) {
