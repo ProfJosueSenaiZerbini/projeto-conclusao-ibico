@@ -23,6 +23,7 @@ Como mantenedor, quero as dependências sem falhas conhecidas e um comando que a
 **Teste independente:** rodar `npm audit` sem falha crítica ou alta, e rodar `npm run migrar` duas vezes num banco novo e num banco que já tem as migrações 001 a 005.
 
 **Cenários de aceite:**
+
 1. **Dado** um banco criado com o `schema.sql` atual, **quando** rodo `npm run migrar`, **então** as migrações 001 a 005 são marcadas como já aplicadas e nenhuma é executada de novo.
 2. **Dado** uma migração nova em `migrations/`, **quando** rodo `npm run migrar`, **então** só ela é aplicada e fica registrada com data.
 3. **Dado** que rodo `npm run migrar` duas vezes seguidas, **então** a segunda não faz nada.
@@ -36,6 +37,7 @@ Como usuário logado, quero que outro site não consiga publicar, cancelar, acei
 **Teste independente:** um POST sem token (ou com o `Origin` de outro site) é recusado; o mesmo POST feito pela tela funciona.
 
 **Cenários de aceite:**
+
 1. **Dado** que estou logado, **quando** um formulário de outro site manda um POST para o iBico, **então** o pedido é recusado com 403 e nada muda.
 2. **Dado** qualquer formulário ou `fetch` do iBico que muda dados, **quando** envio pela tela, **então** funciona como antes.
 3. **Dado** que a sessão expirou com a página aberta, **quando** envio o formulário, **então** vejo uma mensagem clara pedindo para recarregar, não um erro genérico.
@@ -48,6 +50,7 @@ Como usuário, quero continuar logado se o servidor reiniciar, e como plataforma
 **Teste independente:** logar, reiniciar o servidor, recarregar a página e continuar logado; errar a senha 5 vezes, reiniciar e continuar bloqueado.
 
 **Cenários de aceite:**
+
 1. **Dado** que estou logado, **quando** o servidor reinicia, **então** continuo logado.
 2. **Dado** 5 senhas erradas para o mesmo e-mail e IP em 15 minutos, **quando** o servidor reinicia, **então** o bloqueio continua até a janela vencer.
 3. **Dado** que saio da conta, **então** a sessão é apagada do banco.
@@ -60,6 +63,7 @@ Como plataforma, quero barrar robôs que criam contas, publicam bicos, mandam me
 **Teste independente:** passar do limite numa rota e receber 429 com mensagem em português; esperar a janela e voltar a conseguir.
 
 **Cenários de aceite:**
+
 1. **Dado** o mesmo IP, **quando** passa do limite de cadastros, publicações, mensagens de chat ou consultas de CEP, **então** recebe 429 com "Muitas tentativas. Tente de novo em alguns minutos." e nada é gravado.
 2. **Dado** uso normal de uma pessoa, **então** ela nunca chega ao limite.
 3. **Dado** que a janela venceu, **então** o IP volta a conseguir.
@@ -71,6 +75,7 @@ Como usuário, quero confirmar que o e-mail é meu e conseguir criar uma senha n
 **Teste independente:** cadastrar, receber o link (no modo falso, ler da memória), confirmar; pedir "esqueci minha senha", usar o link e entrar com a senha nova.
 
 **Cenários de aceite:**
+
 1. **Dado** um cadastro novo, **então** recebo um e-mail com link de confirmação válido por 24 horas.
 2. **Dado** que não confirmei o e-mail, **quando** entro, **então** consigo entrar, mas vejo um aviso para confirmar e um botão para reenviar; não consigo publicar bico nem me candidatar até confirmar.
 3. **Dado** "esqueci minha senha", **quando** informo um e-mail, **então** vejo sempre a mesma mensagem ("se o e-mail existir, enviamos um link"), exista a conta ou não.
@@ -85,11 +90,13 @@ Como usuário, quero que ninguém troque meu e-mail só por ter acesso ao meu co
 **Teste independente:** trocar o e-mail sem a senha atual é recusado; com a senha, o e-mail antigo recebe aviso. Subir uma foto com GPS e conferir que a gravada não tem mais o GPS.
 
 **Cenários de aceite:**
+
 1. **Dado** que quero trocar meu e-mail, **quando** não informo a senha atual certa, **então** a troca é recusada.
 2. **Dado** uma troca de e-mail aceita, **então** o e-mail antigo recebe um aviso, e o novo precisa ser confirmado.
 3. **Dado** uma foto de perfil com dados de localização (EXIF/GPS), **quando** envio, **então** a foto gravada não tem mais esses dados, e continua no tamanho e formato aceitos hoje.
 
 ## Casos de borda
+
 - Migração antiga já aplicada à mão em alguns PCs da equipe: o `npm run migrar` precisa detectar as 001 a 005 pelo schema e só registrar, sem rodar de novo.
 - Serviço de e-mail fora do ar: o cadastro continua; o usuário vê "não conseguimos enviar o e-mail agora" e pode reenviar depois.
 - Muitos pedidos de "reenviar confirmação" ou "esqueci minha senha": entram no limite de pedidos (US4).
@@ -98,6 +105,7 @@ Como usuário, quero que ninguém troque meu e-mail só por ter acesso ao meu co
 - Testes E2E e a demo (`npm run demo:preparar`) continuam funcionando sem internet e sem e-mail de verdade.
 
 ## Requisitos funcionais
+
 - **FR-001**: `npm audit` MUST terminar sem vulnerabilidade crítica ou alta.
 - **FR-002**: MUST existir `npm run migrar`, que aplica em ordem as migrações pendentes de `migrations/` e registra cada uma numa tabela de versão do banco.
 - **FR-003**: Toda requisição que muda dados (POST, PUT, PATCH, DELETE) MUST exigir um token CSRF da sessão e MUST recusar `Origin` de outro site.
@@ -115,6 +123,7 @@ Como usuário, quero que ninguém troque meu e-mail só por ter acesso ao meu co
 - **FR-015**: O envio de e-mail MUST usar SMTP configurado no `.env`, com `EMAIL_FAKE=1` para testes (ignorado em produção).
 
 ## Entidades
+
 - **Versão do banco**: cada migração aplicada (nome do arquivo, data).
 - **Sessão**: sessão do Express guardada no banco (id, dados, validade).
 - **Tentativa de login**: chave (IP + e-mail), falhas, início da janela.
@@ -122,6 +131,7 @@ Como usuário, quero que ninguém troque meu e-mail só por ter acesso ao meu co
 - **Usuário** (existente): ganha "e-mail confirmado em".
 
 ## Critérios de sucesso
+
 - **SC-001**: `npm audit` sem crítica nem alta; os 249 testes unitários e os E2E passando, mais os testes novos de cada história.
 - **SC-002**: Nenhum formulário ou `fetch` que muda dados funciona vindo de outro site (teste automático cobre todas as rotas POST).
 - **SC-003**: Reiniciar o servidor não desloga ninguém nem zera o limite de login.
@@ -130,11 +140,13 @@ Como usuário, quero que ninguém troque meu e-mail só por ter acesso ao meu co
 - **SC-006**: A demo (`npm run demo:preparar` e `npm run demo`) continua funcionando sem internet.
 
 ## Fora desta spec
+
 - CAPTCHA, HTTPS, deploy em servidor, load balancer (ficam para quando o iBico sair do PC).
 - Tudo das Fases 1 a 5 (dinheiro, denúncia, várias vagas etc.).
 - Login com Google, verificação em duas etapas, verificação de documento.
 
 ## Suposições
+
 - Cada PC da equipe tem MariaDB local com o `db_bico` criado pelo `schema.sql` atual.
 - O BH cria a conta do serviço de e-mail e coloca as credenciais no `.env` (a IA não cria contas nem vê senhas).
 - Limites iniciais (ajustáveis no `.env`): cadastro 5/h por IP, publicação 10/h, chat 30/min, CEP 30/min, reenvio e "esqueci minha senha" 3 a cada 15 min.
