@@ -6,3 +6,5 @@ Docs
 *.ejs
 package-lock.json
 public/img
+.claude/
+.specify/

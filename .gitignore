@@ -20,3 +20,6 @@ Thumbs.db
 !.env.vault
 # Pacote de capturas de tela do TCC (arquivo para enviar; as imagens ficam em Docs/Prints/)
 Docs/Prints.zip
+
+# Permissões locais do Claude Code (não vão para o repositório)
+.claude/settings.local.json
