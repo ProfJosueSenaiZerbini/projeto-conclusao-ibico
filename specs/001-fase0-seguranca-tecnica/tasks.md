@@ -1,0 +1,63 @@
+# Tarefas: Fase 0, base de segurança técnica
+
+**Spec**: [spec.md](spec.md) · **Plano**: [plan.md](plan.md)
+Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run test:unit`, `npm test`, `npm run lint`, `npm run lint:css` e `npm run format:check` passando.
+`[P]` = pode ser feita em paralelo com a anterior. Cada fatia cabe numa sessão e vira um PR.
+
+## Fatia 1 · US1a: dependências sem falhas (PR 1)
+- [ ] T001 Rodar `npm audit` e anotar no PR as vulnerabilidades encontradas
+- [ ] T002 `npm audit fix` (sem `--force`); se sobrar crítica/alta, atualizar o pacote à mão e explicar no PR
+- [ ] T003 Rodar todos os testes e corrigir o que a atualização quebrou
+
+## Fatia 2 · US1b: migrações com controle de versão (PR 2)
+- [ ] T004 Testes unitários de `migrar`: ordena arquivos, ignora `USE db_bico;`, pula as já aplicadas, para na falha sem registrar, segunda execução não faz nada, baseline 001-005 conferindo o schema
+- [ ] T005 `scripts/migrar.js` + `npm run migrar`, tabela `versao_banco`
+- [ ] T006 `schema.sql` cria `versao_banco` com 001-005 registradas; atualizar o README (como rodar migrações)
+- [ ] T007 CI: rodar `npm run migrar` depois de importar o `schema.sql` (deve ser no-op)
+
+## Fatia 3 · US2a: cabeçalhos de segurança (PR 3)
+- [ ] T008 Mover os `<script>` inline de `chat.ejs`, `detalhesBico.ejs` e `contratante/bicosAtivos.ejs` para `public/js/`, passando dados por `data-*`; E2E dessas telas continuam passando
+- [ ] T009 Teste: toda resposta tem CSP sem `unsafe-inline` em `script-src`, `X-Frame-Options`/`frame-ancestors` e `nosniff`
+- [ ] T010 `helmet` no `app.js` com a CSP do plano (D5); aviso no console quando `NODE_ENV` está vazio
+
+## Fatia 4 · US2b: CSRF e Origin (PR 4)
+- [ ] T011 Teste: percorre todas as rotas POST registradas e espera 403 sem token; 403 com `Origin` de outro host; 200/302 com token certo
+- [ ] T012 `middleware/csrfMiddleware.js` (D2) + mensagem de página desatualizada
+- [ ] T013 Campo `_csrf` nas 12 views com `method="post"`; `<meta name="csrf-token">` no layout
+- [ ] T014 `public/js/csrf.js` e cabeçalho `X-CSRF-Token` nos 5 arquivos com `fetch`
+- [ ] T015 Upload de foto: checagem depois do multer; rodar todos os E2E
+
+## Fatia 5 · US3: sessão e limite de login no banco, CPF fora da sessão (PR 5)
+- [ ] T016 Migração 006: tabelas `sessoes` e `tentativas_login` (+ `schema.sql`)
+- [ ] T017 Testes do store: get/set/destroy/touch/expiração, com o banco simulado
+- [ ] T018 `services/sessaoStoreMariadb.js` e troca no `app.js`; limpeza de vencidas a cada hora
+- [ ] T019 [P] Testes + versão assíncrona do `limiteTentativas.js` com a tabela; `authController` usa a nova versão
+- [ ] T020 [P] Testes + `services/cpf.js` (`mascararCpf`); tirar `cpf` de `session.usuario` (auth e perfil); perfis mostram mascarado e perdem o botão "mostrar"
+- [ ] T021 E2E: logar, reiniciar o servidor, continuar logado
+
+## Fatia 6 · US4: limite de pedidos (PR 6)
+- [ ] T022 Testes: passar do limite dá 429 com a mensagem em português e nada é gravado; janela vencida volta a funcionar
+- [ ] T023 `middleware/limitesMiddleware.js` com `express-rate-limit`, valores no `.env.example`; aplicar em cadastro, publicar, chat, CEP (e deixar pronto para reenvio e "esqueci")
+- [ ] T024 `playwright.config.js` com limites altos para os E2E
+
+## Fatia 7 · US5a: envio de e-mail e confirmação de cadastro (PR 7)
+- [ ] T025 Migração 007: `tokens_usuario` e `usuarios.email_confirmado_em` (contas existentes = `NOW()`)
+- [ ] T026 Testes + `services/tokens.js` (gera, guarda sha256, valida validade/uso único/tipo)
+- [ ] T027 Testes + `services/email.js` (`nodemailer`; `EMAIL_FAKE` em memória; ignorado em produção); rota `GET /_teste/emails` só com `EMAIL_FAKE=1`
+- [ ] T028 Cadastro gera token de 24 h e manda o link; rota `/confirmar-email`; aviso + botão "reenviar" (com limite)
+- [ ] T029 Testes + bloqueio de publicar bico e de se candidatar sem e-mail confirmado (controller)
+- [ ] T030 `tests/e2e/support/cenario.js` e `scripts/preparar-demo.js` confirmam o e-mail pelo `/_teste/emails`; `playwright.config.js` com `EMAIL_FAKE=1`; rodar todos os E2E e a demo
+- [ ] T031 `.env.example` com as variáveis de SMTP explicadas
+
+## Fatia 8 · US5b: esqueci minha senha e senha de 8+ (PR 8)
+- [ ] T032 Testes + senha nova com mínimo de 8 em cadastro, troca e redefinição (`usuarioValidation.js`); login com senha antiga continua
+- [ ] T033 Telas "esqueci minha senha" e "nova senha"; mesma mensagem exista ou não o e-mail; token de 1 h, uso único
+- [ ] T034 Redefinir encerra as outras sessões da conta (apaga em `sessoes`) e renova a atual
+- [ ] T035 E2E: esqueci → link → senha nova → entrar
+
+## Fatia 9 · US6: troca de e-mail com senha e fotos sem GPS (PR 9)
+- [ ] T036 Testes + trocar e-mail exige senha atual, avisa o antigo e manda confirmação para o novo
+- [ ] T037 Testes (com uma foto de exemplo com GPS) + `sharp` regrava sem metadados em `fotoPerfil.js`/`perfilController.js`
+
+## Fechamento
+- [ ] T038 Rodar a suíte inteira, `npm audit` e a demo; atualizar a nota do iBico no segundo cérebro; retro de 5 minutos
