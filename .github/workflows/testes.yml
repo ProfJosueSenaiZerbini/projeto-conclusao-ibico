@@ -65,6 +65,11 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      # Depois do schema.sql o banco já está atualizado: o migrar deve ser um no-op.
+      # Fica depois do npm ci e do .env, que o comando precisa.
+      - name: Migrar o banco (no-op depois do schema.sql)
+        run: npm run migrar
+
       - name: Prettier (format:check)
         run: npm run format:check
 
