@@ -12,10 +12,10 @@ Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run
 
 ## Fatia 2 · US1b: migrações com controle de versão (PR 2)
 
-- [ ] T004 Testes unitários de `migrar`: ordena arquivos, ignora `USE db_bico;`, pula as já aplicadas, para na falha sem registrar, segunda execução não faz nada, baseline 001-005 conferindo o schema
-- [ ] T005 `scripts/migrar.js` + `npm run migrar`, tabela `versao_banco`
-- [ ] T006 `schema.sql` cria `versao_banco` com 001-005 registradas; atualizar o README (como rodar migrações)
-- [ ] T007 CI: rodar `npm run migrar` depois de importar o `schema.sql` (deve ser no-op)
+- [x] T004 Testes unitários de `migrar`: ordena arquivos, ignora `USE db_bico;`, pula as já aplicadas, para na falha sem registrar, segunda execução não faz nada, baseline 001-005 conferindo o schema
+- [x] T005 `scripts/migrar.js` + `npm run migrar`, tabela `versao_banco`
+- [x] T006 `schema.sql` cria `versao_banco` com 001-005 registradas; atualizar o README (como rodar migrações)
+- [x] T007 CI: rodar `npm run migrar` depois de importar o `schema.sql` (deve ser no-op)
 
 ## Fatia 3 · US2a: cabeçalhos de segurança (PR 3)
 
