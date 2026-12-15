@@ -5,9 +5,9 @@ Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run
 `[P]` = pode ser feita em paralelo com a anterior. Cada fatia cabe numa sessão e vira um PR.
 
 ## Fatia 1 · US1a: dependências sem falhas (PR 1)
-- [ ] T001 Rodar `npm audit` e anotar no PR as vulnerabilidades encontradas
-- [ ] T002 `npm audit fix` (sem `--force`); se sobrar crítica/alta, atualizar o pacote à mão e explicar no PR
-- [ ] T003 Rodar todos os testes e corrigir o que a atualização quebrou
+- [x] T001 Rodar `npm audit` e anotar no PR as vulnerabilidades encontradas
+- [x] T002 `npm audit fix` (sem `--force`); se sobrar crítica/alta, atualizar o pacote à mão e explicar no PR
+- [x] T003 Rodar todos os testes e corrigir o que a atualização quebrou
 
 ## Fatia 2 · US1b: migrações com controle de versão (PR 2)
 - [ ] T004 Testes unitários de `migrar`: ordena arquivos, ignora `USE db_bico;`, pula as já aplicadas, para na falha sem registrar, segunda execução não faz nada, baseline 001-005 conferindo o schema
