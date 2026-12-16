@@ -19,9 +19,9 @@ Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run
 
 ## Fatia 3 · US2a: cabeçalhos de segurança (PR 3)
 
-- [ ] T008 Mover os `<script>` inline de `chat.ejs`, `detalhesBico.ejs` e `contratante/bicosAtivos.ejs` para `public/js/`, passando dados por `data-*`; E2E dessas telas continuam passando
-- [ ] T009 Teste: toda resposta tem CSP sem `unsafe-inline` em `script-src`, `X-Frame-Options`/`frame-ancestors` e `nosniff`
-- [ ] T010 `helmet` no `app.js` com a CSP do plano (D5); aviso no console quando `NODE_ENV` está vazio
+- [x] T008 Mover os `<script>` inline de `chat.ejs`, `detalhesBico.ejs` e `contratante/bicosAtivos.ejs` para `public/js/`, passando dados por `data-*`; E2E dessas telas continuam passando
+- [x] T009 Teste: toda resposta tem CSP sem `unsafe-inline` em `script-src`, `X-Frame-Options`/`frame-ancestors` e `nosniff`
+- [x] T010 `helmet` no `app.js` com a CSP do plano (D5); aviso no console quando `NODE_ENV` está vazio
 
 ## Fatia 4 · US2b: CSRF e Origin (PR 4)
 
