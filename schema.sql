@@ -184,3 +184,19 @@ CREATE TABLE IF NOT EXISTS notificacoes_leitura (
     CONSTRAINT fk_notificacoes_leitura_usuario
         FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+-- Controle de versão do banco (usado por `npm run migrar`).
+-- O schema.sql já traz tudo das migrações 001 a 005, então elas entram como aplicadas.
+-- Migrações novas (006 em diante) são aplicadas pelo `npm run migrar`.
+CREATE TABLE IF NOT EXISTS versao_banco (
+    nome VARCHAR(100) PRIMARY KEY,
+    aplicada_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT IGNORE INTO versao_banco (nome) VALUES
+    ('001_estorno.sql'),
+    ('002_avaliacao_bidirecional.sql'),
+    ('003_endereco_bico.sql'),
+    ('004_foto_perfil.sql'),
+    ('005_notificacoes.sql');

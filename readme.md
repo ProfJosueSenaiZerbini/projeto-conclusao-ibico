@@ -70,9 +70,17 @@ Substitua `seu_usuario` pelo usuário do seu banco de dados. O terminal solicita
 
 Ou, pelo **phpMyAdmin / MySQL Workbench**, abra o arquivo `schema.sql` e execute o script completo.
 
-> **Banco já criado antes do cancelamento de bico?** Execute uma vez `migrations/001_estorno.sql` (adiciona o tipo `ESTORNO` à tabela `movimentacoes_carteira`). Quem criou o banco com o `schema.sql` atual não precisa.
+#### Como atualizar o banco (`npm run migrar`)
 
-> **Banco criado antes da foto de perfil e das notificações?** Execute uma vez `migrations/004_foto_perfil.sql` (cria a tabela `fotos_perfil`) e `migrations/005_notificacoes.sql` (cria a tabela `notificacoes_leitura`, das notificações do trabalhador). As demais migrações estão descritas em `Docs/Scripts Banco Dados/readme.md`.
+Quando o projeto ganhar uma migração nova em `migrations/` (ou se o seu banco foi criado com um `schema.sql` antigo), rode:
+
+```bash
+npm run migrar
+```
+
+O comando usa o banco do `DB_NAME` do seu `.env`, aplica em ordem só as migrações que faltam e anota cada uma na tabela `versao_banco`. Rodar de novo não faz nada. Quem criou o banco com o `schema.sql` atual não precisa de mais nada: as migrações 001 a 005 já entram como aplicadas. Em um banco antigo, sem `versao_banco`, o comando confere no próprio banco o que as migrações 001 a 005 criam: o que já existe só é registrado, e o que falta é aplicado.
+
+> ⚠️ **O MariaDB não desfaz `ALTER TABLE`.** Se uma migração falhar no meio, o comando para e mostra qual foi, mas o banco pode ficar pela metade. Corrija à mão o que ficou pendente (ou peça ajuda a quem mantém o projeto) antes de rodar `npm run migrar` de novo. As demais migrações estão descritas em `Docs/Scripts Banco Dados/readme.md`.
 
 ### 4. 🔐 Configure as variáveis de ambiente
 

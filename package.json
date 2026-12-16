@@ -15,6 +15,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "lint:css": "stylelint \"public/css/**/*.css\"",
+    "migrar": "node scripts/migrar.js",
     "demo:preparar": "node scripts/preparar-demo.js",
     "demo": "node scripts/rodar-demo.js",
     "demo:offline": "node scripts/rodar-demo.js --cep-fake"
