@@ -91,15 +91,7 @@
     data-candidatura-id="<%= candidaturaId %>"
     data-usuario-id="<%= usuario.id %>"
   ></div>
-  <script>
-    const configuracaoChat = document.getElementById('chat-config');
-    window.__CHAT__ = {
-      urlEnviar: configuracaoChat.dataset.urlEnviar,
-      urlConsultar: configuracaoChat.dataset.urlConsultar,
-      candidaturaId: configuracaoChat.dataset.candidaturaId,
-      usuarioId: configuracaoChat.dataset.usuarioId
-    };
-  </script>
+  <script src="/js/chatConfig.js"></script>
   <script src="/js/chat.js"></script>
 </body>
 

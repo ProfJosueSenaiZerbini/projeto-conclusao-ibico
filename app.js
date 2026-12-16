@@ -18,6 +18,7 @@ import { modoCepFalso } from './services/cepService.js';
 import { carregarDadosDaSessao } from './middleware/sessaoMiddleware.js';
 import { paginaNaoEncontrada, tratarErro } from './middleware/erroMiddleware.js';
 import { iniciaisDoNome } from './services/iniciais.js';
+import { criarCabecalhosSeguranca } from './middleware/segurancaMiddleware.js';
 dotenv.config();
 
 const sessionSecret = process.env.SESSION_SECRET;
@@ -47,6 +48,8 @@ app.locals.formatarMoedaBRL = (valor) => {
 app.locals.iniciaisDoNome = iniciaisDoNome;
 
 // Middlewares
+// Cabeçalhos de segurança antes de tudo, inclusive dos arquivos estáticos.
+app.use(criarCabecalhosSeguranca());
 app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -114,6 +117,9 @@ app.use(tratarErro);
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log(`iBico rodando em http://localhost:${PORT}`);
+    if (!process.env.NODE_ENV) {
+        console.warn('⚠️  NODE_ENV não está definido: rodando em modo de desenvolvimento.');
+    }
     if (modoCepFalso()) {
         console.warn('⚠️  CEP_FAKE=1: os CEPs são consultados num provedor falso em memória (modo de teste).');
     }
