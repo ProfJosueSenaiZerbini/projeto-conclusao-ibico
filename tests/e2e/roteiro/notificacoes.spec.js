@@ -80,6 +80,7 @@ test.describe('CT28 – Notificações do trabalhador', () => {
     test('aceite e recusa automática chegam com aviso, contador e som; abrir o painel marca como lidas', async ({
         browser
     }) => {
+        test.slow(); // triplica o limite só deste teste: três contas, duas páginas com consulta a cada 300 ms e o ciclo aceite/recusa/painel/recarga.
         const contratante = await criarConta(browser, 'contratante', 'ct28contr');
         const escolhido = await criarConta(browser, 'trabalhador', 'ct28escolhido');
         const outro = await criarConta(browser, 'trabalhador', 'ct28outro');

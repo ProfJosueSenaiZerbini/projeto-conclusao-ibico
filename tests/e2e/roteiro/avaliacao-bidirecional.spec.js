@@ -121,6 +121,7 @@ test.describe('Avaliação bidirecional (contratante e trabalhador)', () => {
     test('formulário volta preenchido (contratante e trabalhador), com "Atualizar avaliação" e o prazo', async ({
         browser
     }) => {
+        test.slow(); // triplica o limite só deste teste: duas contas, bico finalizado e avaliação dos dois lados pela tela.
         const contratante = await criarConta(browser, 'contratante', 'pre_c');
         const trabalhador = await criarConta(browser, 'trabalhador', 'pre_t');
         const { bicoId } = await bicoFinalizado(contratante, trabalhador, 'Preenchido');
@@ -231,6 +232,7 @@ test.describe('Avaliação bidirecional (contratante e trabalhador)', () => {
     test('candidato mostra média e link do perfil; feed e detalhes mostram a nota do contratante', async ({
         browser
     }) => {
+        test.slow(); // triplica o limite só deste teste: preparação com várias contas e bicos, e três telas conferidas (candidatos, feed e detalhes).
         const contratante = await criarConta(browser, 'contratante', 'fd_c');
         const avaliado = await criarConta(browser, 'trabalhador', 'fd_a');
         const semNota = await criarConta(browser, 'trabalhador', 'fd_s');
