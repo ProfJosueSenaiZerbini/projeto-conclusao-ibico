@@ -140,9 +140,12 @@ describe('CSRF e Origin', () => {
             const token = await cliente.token();
             const noCorpo = await cliente.pedir(metodo, caminho, { corpo: { _csrf: token } });
             assert.notEqual(noCorpo.status, 403, `${metodo} ${caminho} com _csrf`);
-            const noCabecalho = await cliente.pedir(metodo, caminho, {
+            // Cliente novo: algumas rotas (logout) encerram a sessão no primeiro pedido.
+            const outro = criarCliente();
+            const outroToken = await outro.token();
+            const noCabecalho = await outro.pedir(metodo, caminho, {
                 corpo: { qualquer: 'coisa' },
-                cabecalhos: { 'X-CSRF-Token': token }
+                cabecalhos: { 'X-CSRF-Token': outroToken }
             });
             assert.notEqual(noCabecalho.status, 403, `${metodo} ${caminho} com X-CSRF-Token`);
         }
@@ -300,10 +303,12 @@ describe('telas com proteção CSRF', () => {
             /method:\s*['"](POST|PUT|PATCH|DELETE)['"]/i.test(readFileSync(arquivo, 'utf8'))
         );
         // publicarBico.js também usa fetch, mas só GET (consulta de CEP): não precisa do token.
-        assert.deepEqual(
-            mudam.map((arquivo) => path.basename(arquivo)).sort(),
-            ['avaliacaoBico.js', 'chat.js', 'gerenciarBico.js', 'notificacoes.js']
-        );
+        assert.deepEqual(mudam.map((arquivo) => path.basename(arquivo)).sort(), [
+            'avaliacaoBico.js',
+            'chat.js',
+            'gerenciarBico.js',
+            'notificacoes.js'
+        ]);
         const sem = mudam.filter((arquivo) => !/ibicoCsrf/.test(readFileSync(arquivo, 'utf8')));
         assert.deepEqual(sem.map(relativo), []);
     });

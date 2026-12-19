@@ -19,6 +19,7 @@ import { carregarDadosDaSessao } from './middleware/sessaoMiddleware.js';
 import { paginaNaoEncontrada, tratarErro } from './middleware/erroMiddleware.js';
 import { iniciaisDoNome } from './services/iniciais.js';
 import { criarCabecalhosSeguranca } from './middleware/segurancaMiddleware.js';
+import { csrfMiddleware } from './middleware/csrfMiddleware.js';
 dotenv.config();
 
 const sessionSecret = process.env.SESSION_SECRET;
@@ -76,6 +77,9 @@ app.use((req, res, next) => {
     res.locals.rotaAtual = req.path;
     next();
 });
+
+// CSRF: token da sessão para as views e conferência de todo pedido que muda dados (spec 001, D2).
+app.use(csrfMiddleware);
 
 // Saldo sempre atual (lido do banco) e alerta de uma só exibição para as views.
 app.use(carregarDadosDaSessao);
