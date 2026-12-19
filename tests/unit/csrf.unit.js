@@ -14,7 +14,7 @@ process.env.DB_PORT = '1';
 process.env.DB_NAME = 'banco_inexistente_testes_unitarios';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const { csrfMiddleware, MENSAGEM_CSRF } = await import('../../middleware/csrfMiddleware.js');
+const { csrfMiddleware, MENSAGEM_CSRF, ROTAS_COM_UPLOAD } = await import('../../middleware/csrfMiddleware.js');
 const { default: pool } = await import('../../config/database.js');
 
 // Mesmos prefixos do app.js.
@@ -229,6 +229,59 @@ describe('CSRF e Origin', () => {
         assert.equal(await enviar({ foto_nome: 'x' }), 403, 'sem token');
         assert.equal(await enviar({ _csrf: 'a'.repeat(64) }), 403, 'token errado');
         assert.notEqual(await enviar({ _csrf: token }), 403, 'token certo');
+    });
+
+    test('multipart sem token e sem Origin: 403 em qualquer rota que não seja o upload da foto', async () => {
+        const cliente = criarCliente();
+        await cliente.token();
+        const enviar = async (caminho, campos, cabecalhos = {}) => {
+            const form = new FormData();
+            for (const [nome, valor] of Object.entries(campos)) form.append(nome, valor);
+            const r = await fetch(`${base}${caminho}`, {
+                method: 'POST',
+                redirect: 'manual',
+                headers: { Cookie: cliente.cookie(), ...cabecalhos },
+                body: form
+            });
+            return r.status;
+        };
+        assert.equal(await enviar('/logout', { qualquer: 'coisa' }), 403, 'POST /logout');
+        assert.equal(await enviar('/bicos/novo', { titulo: 'x' }), 403, 'POST /bicos/novo');
+        assert.equal(await enviar('/bicos/1/cancelar', { motivo: 'x' }), 403, 'POST /bicos/1/cancelar');
+        assert.equal(await enviar('/carteira/contratante/adicionar-saldo', { valor: '10' }), 403, 'adicionar saldo');
+        assert.equal(await enviar('/_mudar', { qualquer: 'coisa' }), 403, 'rota qualquer');
+        // O adiamento é só do upload: a mesma foto em variações de caminho não abre brecha em outras rotas.
+        assert.equal(await enviar('/perfil/foto/remover', { qualquer: 'coisa' }), 403, 'POST /perfil/foto/remover');
+        assert.equal(await enviar('/perfil/editar', { qualquer: 'coisa' }), 403, 'POST /perfil/editar');
+    });
+
+    test('multipart com o cabeçalho X-CSRF-Token certo passa em qualquer rota; com o errado, 403', async () => {
+        const cliente = criarCliente();
+        const token = await cliente.token();
+        const enviar = async (caminho, cabecalhos) => {
+            const form = new FormData();
+            form.append('qualquer', 'coisa');
+            const r = await fetch(`${base}${caminho}`, {
+                method: 'POST',
+                headers: { Cookie: cliente.cookie(), ...cabecalhos },
+                body: form
+            });
+            return r.status;
+        };
+        assert.equal(await enviar('/_mudar', { 'X-CSRF-Token': token }), 200);
+        assert.equal(await enviar('/_mudar', { 'X-CSRF-Token': 'a'.repeat(64) }), 403);
+    });
+
+    test('só as rotas da lista de uploads adiam a checagem, e todas elas usam exigirCsrfDepoisDoUpload', () => {
+        assert.deepEqual([...ROTAS_COM_UPLOAD], ['POST /perfil/foto']);
+        const usam = [];
+        for (const arquivo of readdirSync(path.join(RAIZ, 'routes'))) {
+            const codigo = readFileSync(path.join(RAIZ, 'routes', arquivo), 'utf8');
+            for (const [linha] of codigo.matchAll(/router\.post\([^\n]*exigirCsrfDepoisDoUpload[^\n]*/g)) {
+                usam.push(linha.slice(0, 40));
+            }
+        }
+        assert.equal(usam.length, ROTAS_COM_UPLOAD.size, 'cada rota da lista usa o middleware pós-upload, e só elas');
     });
 
     test('GET nunca é bloqueado, nem sem token', async () => {

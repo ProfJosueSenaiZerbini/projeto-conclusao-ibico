@@ -49,13 +49,24 @@ const recusar = (req, res) => {
     return res.status(403).send(MENSAGEM_CSRF);
 };
 
+// Únicas rotas que podem adiar a checagem do token para depois do multer (o corpo multipart só existe depois dele).
+// Cada uma MUST usar `exigirCsrfDepoisDoUpload` na própria rota; um teste confere que a lista e as rotas batem.
+// Qualquer outra rota multipart sem token válido leva 403 aqui mesmo.
+export const ROTAS_COM_UPLOAD = new Set(['POST /perfil/foto']);
+
+// O Express ignora maiúsculas e a barra final ao casar rotas, então a comparação faz o mesmo.
+const ehRotaDeUpload = (req) => {
+    const caminho = req.path.toLowerCase().replace(/\/+$/, '');
+    return ROTAS_COM_UPLOAD.has(`${req.method} ${caminho}`);
+};
+
 const ehMultipart = (req) => String(req.headers['content-type'] || '').includes('multipart/form-data');
 
 const tokenDoPedido = (req) => req.get('x-csrf-token') ?? req.body?._csrf;
 
 // Global (app.js, depois da sessão). Expõe `csrfToken` às views e confere os pedidos que mudam dados.
-// Multipart (upload) ainda não tem corpo lido aqui: a checagem do token fica para `exigirCsrfDepoisDoUpload`,
-// na própria rota, depois do multer. O Origin já é conferido agora.
+// Multipart sem cabeçalho X-CSRF-Token ainda não tem corpo lido aqui; só as rotas de ROTAS_COM_UPLOAD adiam a
+// checagem para `exigirCsrfDepoisDoUpload`, na própria rota, depois do multer. O Origin já é conferido agora.
 export const csrfMiddleware = (req, res, next) => {
     // Lido na hora de desenhar a página: pega o token certo mesmo se a sessão foi renovada no meio do pedido.
     Object.defineProperty(res.locals, 'csrfToken', {
@@ -66,7 +77,7 @@ export const csrfMiddleware = (req, res, next) => {
 
     if (METODOS_SEGUROS.has(req.method)) return next();
     if (origemEstranha(req)) return recusar(req, res);
-    if (ehMultipart(req) && req.get('x-csrf-token') === undefined) return next();
+    if (ehMultipart(req) && req.get('x-csrf-token') === undefined && ehRotaDeUpload(req)) return next();
     if (!tokensIguais(tokenDoPedido(req), req.session?.csrfToken)) return recusar(req, res);
     return next();
 };
