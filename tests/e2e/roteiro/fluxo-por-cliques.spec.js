@@ -14,7 +14,8 @@ import {
     aceitar,
     consultarBanco,
     envelhecerFinalizacao,
-    preencherEnderecoNaTela
+    preencherEnderecoNaTela,
+    postar
 } from '../support/cenario.js';
 
 const VALOR = 150;
@@ -298,7 +299,8 @@ test.describe('Aceitar sem saldo: alerta estilizado', () => {
         expect(tela).not.toContain('id="alerta-sistema-acao"'); // só o saldo insuficiente oferece "Adicionar saldo"
 
         // Regras que não dependem do bico continuam como estavam (status inválido: 400 em texto).
-        const invalido = await contratante.ctx.request.post(
+        const invalido = await postar(
+            contratante.ctx.request,
             `${BASE}/bicos/candidaturas/status`,
             formulario({ candidatura_id: String(candidato.candidaturaId), novo_status: 'Qualquer' })
         );
@@ -334,7 +336,7 @@ test.describe('Abas do painel de bicos do contratante', () => {
         const idFinalizado = await aceitarNovo(t.finalizado);
         expect(
             (
-                await contratante.ctx.request.post(`${BASE}/bicos/${idFinalizado}/finalizar`, {
+                await postar(contratante.ctx.request, `${BASE}/bicos/${idFinalizado}/finalizar`, {
                     failOnStatusCode: false
                 })
             ).status()
@@ -342,7 +344,7 @@ test.describe('Abas do painel de bicos do contratante', () => {
         const idCancelAndamento = await aceitarNovo(t.cancelAndamento);
         expect(
             (
-                await contratante.ctx.request.post(`${BASE}/bicos/${idCancelAndamento}/cancelar`, {
+                await postar(contratante.ctx.request, `${BASE}/bicos/${idCancelAndamento}/cancelar`, {
                     form: { motivo: 'Imprevisto na obra' },
                     failOnStatusCode: false
                 })
@@ -351,7 +353,7 @@ test.describe('Abas do painel de bicos do contratante', () => {
         const idCancelAberto = await publicarBico(contratante.ctx, t.cancelAberto, VALOR);
         expect(
             (
-                await contratante.ctx.request.post(`${BASE}/bicos/${idCancelAberto}/cancelar`, {
+                await postar(contratante.ctx.request, `${BASE}/bicos/${idCancelAberto}/cancelar`, {
                     form: {},
                     failOnStatusCode: false
                 })
@@ -407,7 +409,7 @@ test.describe('Abas do painel de bicos do contratante', () => {
         const antes = (
             await consultarBanco('SELECT saldo_simulado FROM usuarios WHERE email = ?', [contratante.email])
         )[0].saldo_simulado;
-        const bloqueado = await contratante.ctx.request.post(`${BASE}/bicos/${idFinalizado}/cancelar`, {
+        const bloqueado = await postar(contratante.ctx.request, `${BASE}/bicos/${idFinalizado}/cancelar`, {
             form: {},
             failOnStatusCode: false
         });
@@ -444,12 +446,14 @@ test.describe('Abas do painel de bicos do contratante', () => {
 
         // Bico finalizado: selo "Avaliar contratante"; depois de avaliar, "Avaliado ★N".
         expect(
-            (await contratante.ctx.request.post(`${BASE}/bicos/${id}/finalizar`, { failOnStatusCode: false })).status()
+            (
+                await postar(contratante.ctx.request, `${BASE}/bicos/${id}/finalizar`, { failOnStatusCode: false })
+            ).status()
         ).toBe(200);
         await pt.reload({ waitUntil: 'domcontentloaded' });
         await pt.locator('#tab-concluidos').click();
         await expect(pt.locator('#concluidos .selo-avaliacao--avaliar')).toHaveText('Avaliar contratante');
-        const avaliar = await trabalhador.ctx.request.post(`${BASE}/bicos/${id}/avaliacao`, {
+        const avaliar = await postar(trabalhador.ctx.request, `${BASE}/bicos/${id}/avaliacao`, {
             form: { nota: '3' },
             failOnStatusCode: false
         });
@@ -477,7 +481,9 @@ test.describe('Selo "Prazo encerrado"', () => {
         const [c] = await listarCandidatos(contratante.ctx, id);
         expect((await aceitar(contratante.ctx, c.candidaturaId)).status()).toBe(302);
         expect(
-            (await contratante.ctx.request.post(`${BASE}/bicos/${id}/finalizar`, { failOnStatusCode: false })).status()
+            (
+                await postar(contratante.ctx.request, `${BASE}/bicos/${id}/finalizar`, { failOnStatusCode: false })
+            ).status()
         ).toBe(200);
         await envelhecerFinalizacao(id, 8);
 

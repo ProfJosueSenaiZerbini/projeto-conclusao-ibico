@@ -10,7 +10,8 @@ import {
     candidatar,
     listarCandidatos,
     aceitar,
-    consultarBanco
+    consultarBanco,
+    postar
 } from '../support/cenario.js';
 
 const VALOR = 100;
@@ -19,7 +20,7 @@ const dataBR = (d = new Date()) => {
     return `${dois(d.getDate())}/${dois(d.getMonth() + 1)}/${d.getFullYear()}`;
 };
 const idPorEmail = async (email) => (await consultarBanco('SELECT id FROM usuarios WHERE email = ?', [email]))[0].id;
-const post = (ctx, url, form = {}) => ctx.request.post(`${BASE}${url}`, { form, failOnStatusCode: false });
+const post = (ctx, url, form = {}) => postar(ctx.request, `${BASE}${url}`, { form, failOnStatusCode: false });
 
 // Cria um bico, o trabalhador se candidata e o contratante aceita. Devolve o id do bico.
 const bicoAceito = async (contratante, trabalhador, rotulo) => {

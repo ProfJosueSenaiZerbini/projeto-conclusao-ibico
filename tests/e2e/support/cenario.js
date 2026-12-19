@@ -4,6 +4,9 @@ import 'dotenv/config';
 import mariadb from 'mariadb';
 import { expect } from '@playwright/test';
 import { gerarCpfDeUmNove } from './gerarCpf.js';
+import { postar } from '../../../scripts/lib/postar.js';
+
+export { postar };
 
 export const BASE = 'http://localhost:3000';
 export const SENHA = '123456';
@@ -27,7 +30,8 @@ export const criarConta = async (browser, tipoPerfil, rotulo = tipoPerfil) => {
     const email = `${rotulo}_${sufixoUnico()}@gmail.com`.toLowerCase(); // a aplicação grava o e-mail em minúsculas
     const nome = `${rotulo} Roteiro ${sufixoUnico()}`.slice(0, 60);
 
-    const cadastro = await ctx.request.post(
+    const cadastro = await postar(
+        ctx.request,
         `${BASE}/cadastrar`,
         formulario({
             nome,
@@ -43,7 +47,7 @@ export const criarConta = async (browser, tipoPerfil, rotulo = tipoPerfil) => {
     );
     expect(cadastro.status(), `cadastro de ${rotulo}`).toBe(302);
 
-    const login = await ctx.request.post(`${BASE}/login`, formulario({ email, senha: SENHA, tipoPerfil }));
+    const login = await postar(ctx.request, `${BASE}/login`, formulario({ email, senha: SENHA, tipoPerfil }));
     expect(login.status(), `login de ${rotulo}`).toBe(302);
 
     return { ctx, email, nome };
@@ -64,7 +68,8 @@ export const lerSaldoTrabalhador = async (ctx) => {
 };
 
 export const adicionarSaldo = async (ctx, valor) => {
-    const resposta = await ctx.request.post(
+    const resposta = await postar(
+        ctx.request,
         `${BASE}/carteira/contratante/adicionar-saldo`,
         formulario({ valor: valor.toFixed(2) })
     );
@@ -89,7 +94,8 @@ export const preencherEnderecoNaTela = async (page, { cep = CEP_TESTE, numero = 
 
 // `extra` sobrescreve/acrescenta campos do formulário (ex.: tentar enviar logradouro e bairro forjados).
 export const publicarBico = async (ctx, titulo, valor = 150, extra = {}) => {
-    const resposta = await ctx.request.post(
+    const resposta = await postar(
+        ctx.request,
         `${BASE}/bicos/novo`,
         formulario({
             titulo,
@@ -113,7 +119,7 @@ export const publicarBico = async (ctx, titulo, valor = 150, extra = {}) => {
 };
 
 export const candidatar = (ctxTrabalhador, bicoId, mensagem = 'Tenho interesse neste bico.') =>
-    ctxTrabalhador.request.post(`${BASE}/bicos/candidatar`, formulario({ bico_id: String(bicoId), mensagem }));
+    postar(ctxTrabalhador.request, `${BASE}/bicos/candidatar`, formulario({ bico_id: String(bicoId), mensagem }));
 
 // Lê a tela de gerenciamento e devolve [{ candidaturaId, status, nome, trabalhadorId }] de todos os candidatos.
 export const listarCandidatos = async (ctxContratante, bicoId) => {
@@ -135,7 +141,8 @@ export const listarCandidatos = async (ctxContratante, bicoId) => {
 };
 
 export const aceitar = (ctxContratante, candidaturaId) =>
-    ctxContratante.request.post(
+    postar(
+        ctxContratante.request,
         `${BASE}/bicos/candidaturas/status`,
         formulario({
             candidatura_id: String(candidaturaId),

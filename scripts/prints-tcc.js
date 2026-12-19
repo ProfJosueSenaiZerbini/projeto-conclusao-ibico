@@ -25,6 +25,7 @@ import {
     recriarBanco,
     subirServidor
 } from './lib/demo-comum.js';
+import { postar } from './lib/postar.js';
 
 const BANCO = 'db_bico_prints';
 const PORTA = 3100;
@@ -294,7 +295,8 @@ async function main() {
         };
         const entrar = async (chave) => {
             const u = USUARIOS[chave];
-            const r = await ctx[chave].request.post(
+            const r = await postar(
+                ctx[chave].request,
                 `${BASE}/login`,
                 form({ email: u.email, senha: SENHA, tipoPerfil: u.tipo })
             );
@@ -305,7 +307,8 @@ async function main() {
         console.log('> Criando usuários (rotas /cadastrar e /login)...');
         for (const [chave, u] of Object.entries(USUARIOS)) {
             ctx[chave] = await novoContexto();
-            const r = await ctx[chave].request.post(
+            const r = await postar(
+                ctx[chave].request,
                 `${BASE}/cadastrar`,
                 form({
                     nome: u.nome,
@@ -333,7 +336,7 @@ async function main() {
             ['carla', '300.00'],
             ['beatriz', '100.00']
         ]) {
-            const r = await ctx[chave].request.post(`${BASE}/carteira/contratante/adicionar-saldo`, form({ valor }));
+            const r = await postar(ctx[chave].request, `${BASE}/carteira/contratante/adicionar-saldo`, form({ valor }));
             await esperar(r, 302, `adicionar saldo de ${chave}`);
         }
 
@@ -358,7 +361,8 @@ async function main() {
         ];
         for (const chave of ordemPublicacao) {
             const b = BICOS[chave];
-            const r = await ctx[b.dono].request.post(
+            const r = await postar(
+                ctx[b.dono].request,
                 `${BASE}/bicos/novo`,
                 form({
                     titulo: b.titulo,
@@ -379,7 +383,8 @@ async function main() {
 
         // ---- 4. Fluxos de candidatura ----------------------------------------------------------------------
         const candidatar = async (trabalhador, bico, mensagem) => {
-            const r = await ctx[trabalhador].request.post(
+            const r = await postar(
+                ctx[trabalhador].request,
                 `${BASE}/bicos/candidatar`,
                 form({ bico_id: String(ids.bicos[bico]), mensagem })
             );
@@ -391,7 +396,8 @@ async function main() {
             ids.candidaturas[`${bico}:${trabalhador}`] = Number(linha.id);
         };
         const decidir = async (dono, bico, trabalhador, novoStatus) => {
-            const r = await ctx[dono].request.post(
+            const r = await postar(
+                ctx[dono].request,
                 `${BASE}/bicos/candidaturas/status`,
                 form({
                     candidatura_id: String(ids.candidaturas[`${bico}:${trabalhador}`]),
@@ -401,14 +407,14 @@ async function main() {
             await esperar(r, 302, `${novoStatus} ${trabalhador} em ${bico}`);
         };
         const finalizar = async (dono, bico) => {
-            const r = await ctx[dono].request.post(`${BASE}/bicos/${ids.bicos[bico]}/finalizar`, {
+            const r = await postar(ctx[dono].request, `${BASE}/bicos/${ids.bicos[bico]}/finalizar`, {
                 failOnStatusCode: false,
                 headers: { Accept: 'application/json' }
             });
             await esperar(r, 200, `finalizar ${bico}`);
         };
         const avaliar = async (dono, bico, nota, comentario) => {
-            const r = await ctx[dono].request.post(`${BASE}/bicos/${ids.bicos[bico]}/avaliacao`, {
+            const r = await postar(ctx[dono].request, `${BASE}/bicos/${ids.bicos[bico]}/avaliacao`, {
                 form: { nota: String(nota), comentario },
                 failOnStatusCode: false,
                 headers: { Accept: 'application/json' }
@@ -491,7 +497,7 @@ async function main() {
 
         // Cancelados pelo Marcos: um aberto (sem estorno) e um já aceito pelo Diego (com estorno da reserva).
         const cancelarBico = async (dono, chave, motivo) => {
-            const r = await ctx[dono].request.post(`${BASE}/bicos/${ids.bicos[chave]}/cancelar`, {
+            const r = await postar(ctx[dono].request, `${BASE}/bicos/${ids.bicos[chave]}/cancelar`, {
                 form: { motivo },
                 failOnStatusCode: false
             });
@@ -510,7 +516,7 @@ async function main() {
         await candidatar('rafael', 'limpeza', 'Posso fazer a limpeza no dia combinado, tenho equipamento próprio.');
         await candidatar('juliana', 'limpeza', 'Trabalho com limpeza pós-obra e levo meus produtos.');
         await decidir('carla', 'limpeza', 'juliana', 'Aceito');
-        const cancelamento = await ctx.carla.request.post(`${BASE}/bicos/${ids.bicos.limpeza}/cancelar`, {
+        const cancelamento = await postar(ctx.carla.request, `${BASE}/bicos/${ids.bicos.limpeza}/cancelar`, {
             form: { motivo: 'A reforma atrasou e o apartamento ainda não está liberado.' },
             failOnStatusCode: false
         });
@@ -531,7 +537,8 @@ async function main() {
             ['rafael', 'Combinado, estarei lá às 8h30. Até sábado!']
         ];
         for (const [quem, texto] of conversa) {
-            const r = await ctx[quem].request.post(
+            const r = await postar(
+                ctx[quem].request,
                 `${BASE}/bicos/candidaturas/${ids.candidaturas['evento:rafael']}/chat/mensagens`,
                 {
                     form: { texto },
@@ -554,7 +561,8 @@ async function main() {
         await candidatar('rafael', 'ventilador', 'Faço instalação elétrica residencial e posso ir à tarde.');
         await candidatar('juliana', 'jardinagem', 'Tenho equipamento de poda e posso levar um ajudante.');
         await candidatar('rafael', 'prateleiras', 'Posso fazer a instalação com nível a laser.');
-        const cancelarCand = await ctx.rafael.request.post(
+        const cancelarCand = await postar(
+            ctx.rafael.request,
             `${BASE}/bicos/candidaturas/cancelar`,
             form({ bico_id: String(ids.bicos.prateleiras) })
         );
@@ -800,7 +808,8 @@ async function main() {
         });
 
         const mobile = await novoContexto({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-        await mobile.request.post(
+        await postar(
+            mobile.request,
             `${BASE}/login`,
             form({ email: USUARIOS.rafael.email, senha: SENHA, tipoPerfil: 'trabalhador' })
         );
@@ -842,7 +851,8 @@ async function main() {
         });
 
         // Alerta de saldo insuficiente: a Beatriz (saldo R$ 100,00) tenta aceitar um candidato de um bico de R$ 200,00.
-        const palco = await ctx.beatriz.request.post(
+        const palco = await postar(
+            ctx.beatriz.request,
             `${BASE}/bicos/novo`,
             form({
                 titulo: 'Montagem de palco para festa junina',
@@ -859,7 +869,8 @@ async function main() {
             'Montagem de palco para festa junina',
             ids.usuarios.beatriz
         ]);
-        const rPalco = await ctx.diego.request.post(
+        const rPalco = await postar(
+            ctx.diego.request,
             `${BASE}/bicos/candidatar`,
             form({
                 bico_id: String(bicoPalco.id),

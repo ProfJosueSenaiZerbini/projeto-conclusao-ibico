@@ -9,7 +9,8 @@ import {
     lerSaldoContratante,
     adicionarSaldo,
     enderecoBico,
-    preencherEnderecoNaTela
+    preencherEnderecoNaTela,
+    postar
 } from '../support/cenario.js';
 
 const dataBR = (iso) => iso.split('-').reverse().join('/');
@@ -103,7 +104,8 @@ test.describe('CT05 – Publicar bico válido e inválido', () => {
         const antes = await contarBicos();
 
         for (const { descricao, alterar, mensagem } of casos) {
-            const resposta = await contratante.ctx.request.post(
+            const resposta = await postar(
+                contratante.ctx.request,
                 `${BASE}/bicos/novo`,
                 formulario({ ...base, ...alterar })
             );
@@ -173,7 +175,8 @@ test.describe('CT06 – Adicionar saldo simulado', () => {
         const { ctx } = await criarConta(browser, 'contratante', 'ct06inv');
 
         for (const valor of ['', 'abc', '0', '-10', '10.999']) {
-            const resposta = await ctx.request.post(
+            const resposta = await postar(
+                ctx.request,
                 `${BASE}/carteira/contratante/adicionar-saldo`,
                 formulario({ valor })
             );

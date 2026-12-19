@@ -1,7 +1,7 @@
 // Roteiro de testes: CT02 (cadastro inválido) e CT03 (login inválido, rota interna sem login, logout).
 import { test, expect } from '@playwright/test';
 import { gerarCpfDeUmNove } from '../support/gerarCpf.js';
-import { BASE, SENHA, criarConta, formulario, sufixoUnico } from '../support/cenario.js';
+import { BASE, SENHA, criarConta, formulario, sufixoUnico, postar } from '../support/cenario.js';
 
 const cadastroValido = () => ({
     nome: 'Pessoa Roteiro Teste',
@@ -29,7 +29,11 @@ const preencherCadastro = async (page, dados) => {
 // Prova que a conta recusada não foi criada: o login com o e-mail dela é recusado.
 // (Desde a #160 a mensagem é a mesma de senha errada, para não revelar quais e-mails têm conta.)
 const afirmarContaNaoCriada = async (request, email) => {
-    const login = await request.post(`${BASE}/login`, formulario({ email, senha: SENHA, tipoPerfil: 'contratante' }));
+    const login = await postar(
+        request,
+        `${BASE}/login`,
+        formulario({ email, senha: SENHA, tipoPerfil: 'contratante' })
+    );
     expect(login.status()).toBe(400);
     expect(await login.text()).toContain('E-mail ou senha incorretos.');
 };
@@ -85,7 +89,7 @@ test.describe('CT02 – Cadastro inválido', () => {
             const dados = { ...cadastroValido(), ...alterar };
             if ('maiorIdade' in alterar) delete dados.maiorIdade;
 
-            const resposta = await request.post(`${BASE}/cadastrar`, formulario(dados));
+            const resposta = await postar(request, `${BASE}/cadastrar`, formulario(dados));
             expect(resposta.status(), descricao).toBe(400);
             expect(await resposta.text(), descricao).toContain(mensagem);
             await afirmarContaNaoCriada(request, dados.email);
@@ -94,7 +98,7 @@ test.describe('CT02 – Cadastro inválido', () => {
 
     test('idades 18 e 90 (limites) são aceitas pelo servidor', async ({ request }) => {
         for (const idade of ['18', '90']) {
-            const resposta = await request.post(`${BASE}/cadastrar`, formulario({ ...cadastroValido(), idade }));
+            const resposta = await postar(request, `${BASE}/cadastrar`, formulario({ ...cadastroValido(), idade }));
             expect(resposta.status(), `idade ${idade}`).toBe(302);
             expect(resposta.headers().location).toBe('/login');
         }
@@ -127,7 +131,8 @@ test.describe('CT03 – Login e rota interna sem login', () => {
         const { ctx, email } = await criarConta(browser, 'contratante', 'ct03perfil');
         const anonimo = await browser.newContext();
 
-        const inexistente = await anonimo.request.post(
+        const inexistente = await postar(
+            anonimo.request,
             `${BASE}/login`,
             formulario({
                 email: `nao_existe_${sufixoUnico()}@gmail.com`,
@@ -138,7 +143,8 @@ test.describe('CT03 – Login e rota interna sem login', () => {
         expect(inexistente.status()).toBe(400);
         expect(await inexistente.text()).toContain('E-mail ou senha incorretos.');
 
-        const perfilTrocado = await anonimo.request.post(
+        const perfilTrocado = await postar(
+            anonimo.request,
             `${BASE}/login`,
             formulario({ email, senha: SENHA, tipoPerfil: 'trabalhador' })
         );
@@ -180,7 +186,7 @@ test.describe('CT03 – Login e rota interna sem login', () => {
         await page.goto(`${BASE}/homeContratante`);
         await expect(page).toHaveURL(`${BASE}/homeContratante`);
 
-        const logout = await ctx.request.post(`${BASE}/logout`, { maxRedirects: 0, failOnStatusCode: false });
+        const logout = await postar(ctx.request, `${BASE}/logout`, { maxRedirects: 0, failOnStatusCode: false });
         expect(logout.status()).toBe(302);
         expect(logout.headers().location).toBe('/login');
 

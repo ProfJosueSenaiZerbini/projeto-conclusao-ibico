@@ -28,6 +28,7 @@ import {
     subirServidor,
     avatarPng
 } from './lib/demo-comum.js';
+import { postar } from './lib/postar.js';
 
 const BANCO = 'db_bico_demo';
 const SENHA = 'ibico123';
@@ -719,7 +720,8 @@ async function main() {
         };
         const entrar = async (chave) => {
             const u = USUARIOS[chave];
-            const r = await ctx[chave].post(
+            const r = await postar(
+                ctx[chave],
                 `${base}/login`,
                 form({ email: u.email, senha: SENHA, tipoPerfil: u.tipo })
             );
@@ -730,7 +732,8 @@ async function main() {
         console.log('> Criando usuários (rotas /cadastrar e /login)...');
         for (const [chave, u] of Object.entries(USUARIOS)) {
             ctx[chave] = await request.newContext();
-            const r = await ctx[chave].post(
+            const r = await postar(
+                ctx[chave],
                 `${base}/cadastrar`,
                 form({
                     nome: u.nome,
@@ -763,7 +766,7 @@ async function main() {
             ['beatriz', '150.00'],
             ['profContratante', '1000.00']
         ]) {
-            const r = await ctx[chave].post(`${base}/carteira/contratante/adicionar-saldo`, form({ valor }));
+            const r = await postar(ctx[chave], `${base}/carteira/contratante/adicionar-saldo`, form({ valor }));
             esperar(r, 302, `adicionar saldo de ${chave}`);
         }
 
@@ -771,7 +774,8 @@ async function main() {
         console.log('> Publicando bicos...');
         for (const chave of ORDEM_PUBLICACAO) {
             const b = BICOS[chave];
-            const r = await ctx[b.dono].post(
+            const r = await postar(
+                ctx[b.dono],
                 `${base}/bicos/novo`,
                 form({
                     titulo: b.titulo,
@@ -796,7 +800,8 @@ async function main() {
 
         // ---- 4. Candidaturas, aceites, chat, finalizações, avaliações e cancelamento ---------------------
         const candidatar = async (trabalhador, bico, mensagem) => {
-            const r = await ctx[trabalhador].post(
+            const r = await postar(
+                ctx[trabalhador],
                 `${base}/bicos/candidatar`,
                 form({ bico_id: String(ids.bicos[bico]), mensagem })
             );
@@ -808,21 +813,22 @@ async function main() {
             ids.candidaturas[`${bico}:${trabalhador}`] = Number(linha.id);
         };
         const aceitar = async (dono, bico, trabalhador) => {
-            const r = await ctx[dono].post(
+            const r = await postar(
+                ctx[dono],
                 `${base}/bicos/candidaturas/status`,
                 form({ candidatura_id: String(ids.candidaturas[`${bico}:${trabalhador}`]), novo_status: 'Aceito' })
             );
             esperar(r, 302, `aceitar ${trabalhador} em ${bico}`);
         };
         const finalizar = async (dono, bico) => {
-            const r = await ctx[dono].post(`${base}/bicos/${ids.bicos[bico]}/finalizar`, {
+            const r = await postar(ctx[dono], `${base}/bicos/${ids.bicos[bico]}/finalizar`, {
                 failOnStatusCode: false,
                 headers: { Accept: 'application/json' }
             });
             esperar(r, 200, `finalizar ${bico}`);
         };
         const avaliar = async (quem, bico, nota, comentario) => {
-            const r = await ctx[quem].post(`${base}/bicos/${ids.bicos[bico]}/avaliacao`, {
+            const r = await postar(ctx[quem], `${base}/bicos/${ids.bicos[bico]}/avaliacao`, {
                 form: { nota: String(nota), comentario },
                 failOnStatusCode: false,
                 headers: { Accept: 'application/json' }
@@ -831,14 +837,15 @@ async function main() {
         };
 
         const cancelar = async (dono, bico, motivo) => {
-            const r = await ctx[dono].post(`${base}/bicos/${ids.bicos[bico]}/cancelar`, {
+            const r = await postar(ctx[dono], `${base}/bicos/${ids.bicos[bico]}/cancelar`, {
                 form: { motivo },
                 failOnStatusCode: false
             });
             esperar(r, 200, `cancelar ${bico}`);
         };
         const enviarMensagem = async (quem, bico, trabalhador, texto) => {
-            const r = await ctx[quem].post(
+            const r = await postar(
+                ctx[quem],
                 `${base}/bicos/candidaturas/${ids.candidaturas[`${bico}:${trabalhador}`]}/chat/mensagens`,
                 { form: { texto }, failOnStatusCode: false }
             );
@@ -905,10 +912,14 @@ async function main() {
             ['diego', 'Combinado, estarei lá às 9h30. Até sábado!']
         ];
         for (const [quem, texto] of conversa) {
-            const r = await ctx[quem].post(`${base}/bicos/candidaturas/${ids.candidaturas['c:diego']}/chat/mensagens`, {
-                form: { texto },
-                failOnStatusCode: false
-            });
+            const r = await postar(
+                ctx[quem],
+                `${base}/bicos/candidaturas/${ids.candidaturas['c:diego']}/chat/mensagens`,
+                {
+                    form: { texto },
+                    failOnStatusCode: false
+                }
+            );
             if (!r.ok()) throw new Error(`mensagem de ${quem}: HTTP ${r.status()}`);
         }
 
@@ -1000,7 +1011,7 @@ async function main() {
             ['profContratante', { fundo: [33, 64, 122], silhueta: [222, 232, 248] }],
             ['profTrabalhador', { fundo: [176, 106, 24], silhueta: [252, 240, 220] }]
         ]) {
-            const r = await ctx[chave].post(`${base}/perfil/foto`, {
+            const r = await postar(ctx[chave], `${base}/perfil/foto`, {
                 multipart: { foto: { name: `${chave}.png`, mimeType: 'image/png', buffer: avatarPng(cores) } },
                 maxRedirects: 0,
                 failOnStatusCode: false
@@ -1026,7 +1037,7 @@ async function main() {
         };
         const doRafael = await notificacoesDe('rafael');
         if (doRafael.notificacoes.length > 0) {
-            const r = await ctx.rafael.post(`${base}/notificacoes/lidas`, {
+            const r = await postar(ctx.rafael, `${base}/notificacoes/lidas`, {
                 data: { ateId: doRafael.notificacoes[0].id },
                 headers: { Accept: 'application/json' },
                 failOnStatusCode: false
@@ -1119,7 +1130,7 @@ async function main() {
                 throw new Error(`saldo de ${chave}: esperado ${esperado}, encontrado ${linha.saldo}`);
             }
         }
-        const recusa = await ctx.beatriz.post(`${base}/bicos/candidaturas/status`, {
+        const recusa = await postar(ctx.beatriz, `${base}/bicos/candidaturas/status`, {
             form: {
                 candidatura_id: String(ids.candidaturas['semSaldo:juliana']),
                 novo_status: 'Aceito'
