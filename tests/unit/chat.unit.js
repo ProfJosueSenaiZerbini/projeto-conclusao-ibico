@@ -56,6 +56,7 @@ const abrirChat = (servidor) => {
         },
         window: {
             innerHeight: 800,
+            ibicoCsrf: { cabecalhos: (cabecalhos) => cabecalhos },
             __CHAT__: { urlEnviar: '/mensagens', urlConsultar: '/mensagens', candidaturaId: '1', usuarioId: '1' },
             addEventListener() {},
             setInterval(funcao) {

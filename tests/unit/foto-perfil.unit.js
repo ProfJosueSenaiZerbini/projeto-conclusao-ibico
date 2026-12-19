@@ -222,6 +222,9 @@ describe('barra lateral recebe a URL da foto (carregarDadosDaSessao)', () => {
 });
 
 // ------------------------------------------------------------------ rotas com o multer (Express local)
+// A sessão falsa já traz o token; o formulário o manda no campo _csrf (conferido depois do multer).
+const TOKEN_CSRF = 'a'.repeat(64);
+
 describe('rotas da foto com o multer', () => {
     let servidor;
     let base;
@@ -231,7 +234,7 @@ describe('rotas da foto com o multer', () => {
         const app = express();
         // Sessão falsa: cada requisição ganha uma sessão logada, guardada para o teste conferir o alerta.
         app.use((req, _res, next) => {
-            req.session = { usuario: { id: 4 } };
+            req.session = { usuario: { id: 4 }, csrfToken: TOKEN_CSRF };
             sessoes.push(req.session);
             next();
         });
@@ -246,6 +249,7 @@ describe('rotas da foto com o multer', () => {
 
     const enviar = (campo, bytes) => {
         const formulario = new FormData();
+        formulario.append('_csrf', TOKEN_CSRF);
         formulario.append(campo, new Blob([bytes], { type: 'image/png' }), 'foto.png');
         return fetch(`${base}/perfil/foto`, { method: 'POST', body: formulario, redirect: 'manual' });
     };

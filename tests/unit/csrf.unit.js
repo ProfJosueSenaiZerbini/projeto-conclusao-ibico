@@ -104,7 +104,7 @@ describe('CSRF e Origin', () => {
             return resposta;
         };
         const token = async () => (await (await pedir('GET', '/_token')).json()).token;
-        return { pedir, token };
+        return { pedir, token, cookie: () => cookie };
     };
 
     test('há rotas que mudam dados para testar (guarda contra a lista ficar vazia)', () => {
@@ -208,6 +208,27 @@ describe('CSRF e Origin', () => {
         const token = await cliente.token();
         const r = await cliente.pedir('POST', '/_mudar', { corpo: { _csrf: token } });
         assert.equal(r.status, 200);
+    });
+
+    test('upload multipart (foto de perfil): 403 sem o campo _csrf; com o campo certo passa do CSRF', async () => {
+        const cliente = criarCliente();
+        const tokenDeVisitante = await cliente.token();
+        await cliente.pedir('POST', '/_login', { corpo: { _csrf: tokenDeVisitante } }); // /perfil/foto exige login
+        const token = await cliente.token();
+        const enviar = async (campos) => {
+            const form = new FormData();
+            for (const [nome, valor] of Object.entries(campos)) form.append(nome, valor);
+            const r = await fetch(`${base}/perfil/foto`, {
+                method: 'POST',
+                redirect: 'manual',
+                headers: { Cookie: cliente.cookie() },
+                body: form
+            });
+            return r.status;
+        };
+        assert.equal(await enviar({ foto_nome: 'x' }), 403, 'sem token');
+        assert.equal(await enviar({ _csrf: 'a'.repeat(64) }), 403, 'token errado');
+        assert.notEqual(await enviar({ _csrf: token }), 403, 'token certo');
     });
 
     test('GET nunca é bloqueado, nem sem token', async () => {
@@ -324,10 +345,10 @@ describe('telas com proteção CSRF', () => {
 
     test('o partial csrfMeta tem a <meta name="csrf-token"> e carrega o csrf.js; o csrfCampo tem o input _csrf', () => {
         const meta = readFileSync(path.join(RAIZ, 'views', 'Partials', 'csrfMeta.ejs'), 'utf8');
-        assert.match(meta, /<meta name="csrf-token" content="<%= csrfToken %>">/);
+        assert.ok(meta.includes(`<meta name="csrf-token" content="<%= locals.csrfToken || '' %>">`));
         assert.match(meta, /<script src="\/js\/csrf\.js"><\/script>/);
         const campo = readFileSync(path.join(RAIZ, 'views', 'Partials', 'csrfCampo.ejs'), 'utf8');
-        assert.match(campo, /<input type="hidden" name="_csrf" value="<%= csrfToken %>">/);
+        assert.ok(campo.includes(`<input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">`));
     });
 
     test('app.js registra o csrfMiddleware depois da sessão e antes das rotas', () => {

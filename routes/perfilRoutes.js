@@ -1,6 +1,7 @@
 import express from 'express';
 import multer from 'multer';
 import { requireAuth } from '../middleware/authMiddleware.js';
+import { exigirCsrfDepoisDoUpload } from '../middleware/csrfMiddleware.js';
 import {
     exibirPerfil,
     atualizarPerfil,
@@ -58,7 +59,8 @@ router.get('/alterar-senha', requireAuth, (_req, res) => res.redirect('/perfil')
 router.post('/alterar-senha', requireAuth, atualizarSenha);
 
 // Foto de perfil: enviar, remover e exibir (a exibição também exige login, como o perfil público).
-router.post('/foto', requireAuth, receberFotoComAlerta, salvarFoto);
+// Multipart: o csrfMiddleware global só vê o corpo depois do multer, então o token é conferido logo depois dele.
+router.post('/foto', requireAuth, receberFotoComAlerta, exigirCsrfDepoisDoUpload, salvarFoto);
 router.post('/foto/remover', requireAuth, removerFoto);
 router.get('/:id/foto', requireAuth, servirFoto);
 
