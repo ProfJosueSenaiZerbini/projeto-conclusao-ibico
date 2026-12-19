@@ -31,6 +31,15 @@ Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run
 - [x] T014 `public/js/csrf.js` e cabeçalho `X-CSRF-Token` nos 5 arquivos com `fetch`
 - [x] T015 Upload de foto: checagem depois do multer; rodar todos os E2E
 
+## Fatia 4b · E2E estáveis e mais rápidos (PR 4b)
+
+- [ ] T039 Medir: rodar `npm test` uma vez e registrar o tempo total, os 10 testes mais lentos (duração) e quais falharam por tempo
+- [ ] T040 Trocar as esperas fixas (`waitForTimeout`, há 7 em `tests/e2e`) por esperas por estado (`expect(...).toBeVisible()`, `toHaveURL`, `waitForResponse`)
+- [ ] T041 Nos roteiros longos, criar contas e bicos pelo `request`/`postar` em vez de cliques sempre que o teste não for sobre aquela tela; manter pelo clique só o que o teste quer provar
+- [ ] T042 Mascote e animações: emular `reducedMotion: 'reduce'` (ou esperar o fim da animação), sem sleep
+- [ ] T043 Testes que continuam longos por natureza ganham `test.slow()` com comentário do porquê; NÃO aumentar o timeout global, NÃO ligar `retries` e NÃO pular teste
+- [ ] T044 Rodar a suíte completa 3 vezes seguidas sem nenhuma falha e registrar o tempo total antes e depois
+
 ## Fatia 5 · US3: sessão e limite de login no banco, CPF fora da sessão (PR 5)
 
 - [ ] T016 Migração 006: tabelas `sessoes` e `tentativas_login` (+ `schema.sql`)
