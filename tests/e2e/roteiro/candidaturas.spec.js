@@ -13,7 +13,8 @@ import {
     aceitar,
     lerSaldoContratante,
     statusDaMinhaCandidatura,
-    statusDoBico
+    statusDoBico,
+    postar
 } from '../support/cenario.js';
 
 const VALOR = 150;
@@ -176,7 +177,8 @@ test.describe('Candidaturas e reserva de saldo', () => {
         await pagina.close();
 
         // Candidatura cancelada não pode ser cancelada de novo nem refeita.
-        const repetido = await trabalhadorA.ctx.request.post(
+        const repetido = await postar(
+            trabalhadorA.ctx.request,
             `${BASE}/bicos/candidaturas/cancelar`,
             formulario({ bico_id: String(bicoId) })
         );
@@ -193,7 +195,8 @@ test.describe('Candidaturas e reserva de saldo', () => {
         expect((await aceitar(contratante.ctx, candidato.candidaturaId)).status()).toBe(302);
         expect(await statusDaMinhaCandidatura(trabalhadorB.ctx, bicoId)).toBe('Aceito');
 
-        const resposta = await trabalhadorB.ctx.request.post(
+        const resposta = await postar(
+            trabalhadorB.ctx.request,
             `${BASE}/bicos/candidaturas/cancelar`,
             formulario({ bico_id: String(bicoId) })
         );

@@ -28,6 +28,7 @@
   <% } else { %>
     <form id="form-avaliacao-bico" action="/bicos/<%= bico.id %>/avaliacao" method="POST"
       data-ave="<%= alvo === 'trabalhador' ? 'araponga' : 'tie' %>">
+<%- include('csrfCampo') %>
       <fieldset class="evaluation-rating">
         <legend>Nota <span aria-hidden="true">*</span></legend>
         <div class="evaluation-stars">

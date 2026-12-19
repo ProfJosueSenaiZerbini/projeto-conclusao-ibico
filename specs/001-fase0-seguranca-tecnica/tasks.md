@@ -25,11 +25,11 @@ Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run
 
 ## Fatia 4 · US2b: CSRF e Origin (PR 4)
 
-- [ ] T011 Teste: percorre todas as rotas POST registradas e espera 403 sem token; 403 com `Origin` de outro host; 200/302 com token certo
-- [ ] T012 `middleware/csrfMiddleware.js` (D2) + mensagem de página desatualizada
-- [ ] T013 Campo `_csrf` nas 12 views com `method="post"`; `<meta name="csrf-token">` no layout
-- [ ] T014 `public/js/csrf.js` e cabeçalho `X-CSRF-Token` nos 5 arquivos com `fetch`
-- [ ] T015 Upload de foto: checagem depois do multer; rodar todos os E2E
+- [x] T011 Teste: percorre todas as rotas POST registradas e espera 403 sem token; 403 com `Origin` de outro host; 200/302 com token certo
+- [x] T012 `middleware/csrfMiddleware.js` (D2) + mensagem de página desatualizada
+- [x] T013 Campo `_csrf` nas 12 views com `method="post"`; `<meta name="csrf-token">` no layout
+- [x] T014 `public/js/csrf.js` e cabeçalho `X-CSRF-Token` nos 5 arquivos com `fetch`
+- [x] T015 Upload de foto: checagem depois do multer; rodar todos os E2E
 
 ## Fatia 5 · US3: sessão e limite de login no banco, CPF fora da sessão (PR 5)
 

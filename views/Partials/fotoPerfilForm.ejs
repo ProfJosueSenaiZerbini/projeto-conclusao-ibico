@@ -4,6 +4,7 @@
 %>
 <div class="foto-perfil-acoes">
   <form action="/perfil/foto" method="POST" enctype="multipart/form-data" class="foto-perfil-form" data-foto-perfil>
+<%- include('csrfCampo') %>
     <label class="foto-perfil-botao">
       <i class="ph ph-camera" aria-hidden="true"></i>
       <span><%= temFoto ? 'Trocar foto' : 'Adicionar foto' %></span>
@@ -13,6 +14,7 @@
   </form>
   <% if (temFoto) { %>
   <form action="/perfil/foto/remover" method="POST" class="foto-perfil-form">
+<%- include('csrfCampo') %>
     <button type="submit" class="foto-perfil-botao foto-perfil-botao--secundario">
       <i class="ph ph-trash" aria-hidden="true"></i>
       <span>Remover foto</span>

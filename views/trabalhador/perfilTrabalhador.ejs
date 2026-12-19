@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/css/mascotes.css">
     <link rel="stylesheet" href="/css/perfilTrabalhador.css">
 <link rel="icon" type="image/svg+xml" href="/img/icone-ibico.svg">
+<%- include('../Partials/csrfMeta') %>
 </head>
 
 <body>
@@ -172,6 +173,7 @@
                 <button type="button" class="pt-modal-x" data-pt-fechar="ptModalEditar" aria-label="Fechar"><i class="ph ph-x" aria-hidden="true"></i></button>
             </div>
             <form action="/perfil/editar" method="POST">
+<%- include('../Partials/csrfCampo') %>
                 <div class="pt-modal-grupo">
                     <label for="ptNome">Nome completo</label>
                     <input type="text" id="ptNome" name="nome" value="<%= usuario.nome %>" required minlength="1" maxlength="100">
@@ -208,6 +210,7 @@
                 <button type="button" class="pt-modal-x" data-pt-fechar="ptModalSenha" aria-label="Fechar"><i class="ph ph-x" aria-hidden="true"></i></button>
             </div>
             <form action="/perfil/alterar-senha" method="POST" id="ptFormSenha">
+<%- include('../Partials/csrfCampo') %>
                 <div class="pt-modal-grupo">
                     <label for="senhaAtual">Senha atual</label>
                     <input type="password" id="senhaAtual" name="senhaAtual" required maxlength="72" placeholder="Digite sua senha atual">

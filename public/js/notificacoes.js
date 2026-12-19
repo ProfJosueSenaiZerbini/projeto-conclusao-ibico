@@ -255,7 +255,10 @@
         try {
             const resposta = await fetch('/notificacoes/lidas', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                headers: window.ibicoCsrf.cabecalhos({
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json'
+                }),
                 credentials: 'same-origin',
                 body: JSON.stringify({ ateId: maisNova.id })
             });

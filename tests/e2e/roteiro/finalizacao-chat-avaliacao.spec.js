@@ -11,7 +11,8 @@ import {
     aceitar,
     lerSaldoTrabalhador,
     statusDoBico,
-    consultarBanco
+    consultarBanco,
+    postar
 } from '../support/cenario.js';
 
 const VALOR = 150;
@@ -26,10 +27,11 @@ const montarBicoEmAndamento = async (contratante, trabalhador, titulo) => {
     return { bicoId, candidaturaId: candidato.candidaturaId };
 };
 
-const finalizar = (ctx, bicoId) => ctx.request.post(`${BASE}/bicos/${bicoId}/finalizar`, { failOnStatusCode: false });
+const finalizar = (ctx, bicoId) =>
+    postar(ctx.request, `${BASE}/bicos/${bicoId}/finalizar`, { failOnStatusCode: false });
 
 const avaliar = (ctx, bicoId, campos) =>
-    ctx.request.post(`${BASE}/bicos/${bicoId}/avaliacao`, { form: campos, failOnStatusCode: false });
+    postar(ctx.request, `${BASE}/bicos/${bicoId}/avaliacao`, { form: campos, failOnStatusCode: false });
 
 test.describe('CT10 – Finalizar bico', () => {
     test('bico vira Finalizado, o trabalhador recebe o valor e o evento é registrado', async ({ browser }) => {
@@ -128,7 +130,7 @@ test.describe('CT12 – Chat entre participantes e bloqueio para terceiros', () 
         const msgTrabalhador = `Combinado, chego às 10h. ${sufixoUnico()}`;
 
         // Contratante envia; a API confirma com 201 e devolve a mensagem gravada.
-        const envio1 = await contratante.ctx.request.post(urlMensagens, {
+        const envio1 = await postar(contratante.ctx.request, urlMensagens, {
             form: { texto: msgContratante },
             failOnStatusCode: false
         });
@@ -153,7 +155,7 @@ test.describe('CT12 – Chat entre participantes e bloqueio para terceiros', () 
         await expect(paginaC.locator('.message--enviada', { hasText: msgContratante })).toHaveCount(1);
 
         // Mensagem vazia é recusada.
-        const vazia = await contratante.ctx.request.post(urlMensagens, {
+        const vazia = await postar(contratante.ctx.request, urlMensagens, {
             form: { texto: '   ' },
             failOnStatusCode: false
         });
@@ -172,7 +174,7 @@ test.describe('CT12 – Chat entre participantes e bloqueio para terceiros', () 
             expect(ler.status(), `ler (${rotulo})`).toBe(404);
             expect(await ler.text(), `ler (${rotulo})`).not.toContain(msgContratante);
 
-            const enviar = await terceiro.ctx.request.post(urlMensagens, {
+            const enviar = await postar(terceiro.ctx.request, urlMensagens, {
                 form: { texto: 'Intruso' },
                 failOnStatusCode: false
             });

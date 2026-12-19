@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { gerarCpfDeUmNove } from '../support/gerarCpf.js';
-import { enderecoBico } from '../support/cenario.js';
+import { enderecoBico, postar } from '../support/cenario.js';
 
 // Cancelamento de bico pelo contratante (POST /bicos/:id/cancelar).
 // Os dados são montados pelas rotas reais da aplicação, com contas fictícias novas a cada execução.
@@ -26,7 +26,8 @@ test.describe('Cancelamento de bico pelo contratante', () => {
         const ctx = await navegador.newContext();
         const email = `${chave}_${Date.now()}_${Math.floor(Math.random() * 1e6)}@gmail.com`;
 
-        const cadastro = await ctx.request.post(
+        const cadastro = await postar(
+            ctx.request,
             `${BASE}/cadastrar`,
             formulario({
                 nome: `${chave} Teste E2E`,
@@ -42,7 +43,7 @@ test.describe('Cancelamento de bico pelo contratante', () => {
         );
         expect(cadastro.status(), `cadastro de ${chave}`).toBe(302);
 
-        const login = await ctx.request.post(`${BASE}/login`, formulario({ email, senha: SENHA, tipoPerfil }));
+        const login = await postar(ctx.request, `${BASE}/login`, formulario({ email, senha: SENHA, tipoPerfil }));
         expect(login.status(), `login de ${chave}`).toBe(302);
 
         sessoes[chave] = { ctx, email };
@@ -57,7 +58,8 @@ test.describe('Cancelamento de bico pelo contratante', () => {
     };
 
     const adicionarSaldo = async (ctx, valor) => {
-        const resposta = await ctx.request.post(
+        const resposta = await postar(
+            ctx.request,
             `${BASE}/carteira/contratante/adicionar-saldo`,
             formulario({ valor: valor.toFixed(2) })
         );
@@ -71,7 +73,8 @@ test.describe('Cancelamento de bico pelo contratante', () => {
         const data = new Date();
         data.setDate(data.getDate() + 7);
 
-        const resposta = await ctx.request.post(
+        const resposta = await postar(
+            ctx.request,
             `${BASE}/bicos/novo`,
             formulario({
                 titulo,
@@ -91,7 +94,8 @@ test.describe('Cancelamento de bico pelo contratante', () => {
     };
 
     const candidatar = async (ctxTrabalhador, bicoId) => {
-        const resposta = await ctxTrabalhador.request.post(
+        const resposta = await postar(
+            ctxTrabalhador.request,
             `${BASE}/bicos/candidatar`,
             formulario({
                 bico_id: String(bicoId),
@@ -109,7 +113,8 @@ test.describe('Cancelamento de bico pelo contratante', () => {
     };
 
     const aceitar = async (ctxContratante, candidaturaId) => {
-        const resposta = await ctxContratante.request.post(
+        const resposta = await postar(
+            ctxContratante.request,
             `${BASE}/bicos/candidaturas/status`,
             formulario({
                 candidatura_id: String(candidaturaId),
@@ -120,7 +125,7 @@ test.describe('Cancelamento de bico pelo contratante', () => {
     };
 
     const cancelar = (ctx, bicoId, motivo) =>
-        ctx.request.post(`${BASE}/bicos/${bicoId}/cancelar`, {
+        postar(ctx.request, `${BASE}/bicos/${bicoId}/cancelar`, {
             form: motivo === undefined ? {} : { motivo },
             failOnStatusCode: false
         });
@@ -217,10 +222,14 @@ test.describe('Cancelamento de bico pelo contratante', () => {
         await expect(paginaTrabalhador.locator('#chat-feedback')).toContainText('cancelado');
         await paginaTrabalhador.close();
 
-        const envio = await trabalhador.ctx.request.post(`${BASE}/bicos/candidaturas/${candidaturaId}/chat/mensagens`, {
-            form: { texto: 'Olá, ainda posso ir?' },
-            failOnStatusCode: false
-        });
+        const envio = await postar(
+            trabalhador.ctx.request,
+            `${BASE}/bicos/candidaturas/${candidaturaId}/chat/mensagens`,
+            {
+                form: { texto: 'Olá, ainda posso ir?' },
+                failOnStatusCode: false
+            }
+        );
         expect(envio.status()).toBe(409);
         expect((await envio.json()).erro).toMatch(/cancelado/);
 
@@ -240,7 +249,7 @@ test.describe('Cancelamento de bico pelo contratante', () => {
         await candidatar(trabalhador.ctx, bicoId);
         await aceitar(contratante.ctx, await idCandidaturaPendente(contratante.ctx, bicoId));
 
-        const finalizacao = await contratante.ctx.request.post(`${BASE}/bicos/${bicoId}/finalizar`, {
+        const finalizacao = await postar(contratante.ctx.request, `${BASE}/bicos/${bicoId}/finalizar`, {
             failOnStatusCode: false
         });
         expect(finalizacao.status()).toBe(200);

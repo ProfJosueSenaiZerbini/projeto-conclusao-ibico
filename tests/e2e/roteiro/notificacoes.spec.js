@@ -10,11 +10,13 @@ import {
     candidatar,
     listarCandidatos,
     aceitar,
-    formulario
+    formulario,
+    postar
 } from '../support/cenario.js';
 
 const recusar = (ctxContratante, candidaturaId, observacao) =>
-    ctxContratante.request.post(
+    postar(
+        ctxContratante.request,
         `${BASE}/bicos/candidaturas/status`,
         formulario({ candidatura_id: String(candidaturaId), novo_status: 'Recusado', observacao })
     );

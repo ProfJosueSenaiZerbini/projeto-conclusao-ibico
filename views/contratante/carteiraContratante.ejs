@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/css/carteiraContratante.css">
   <%- include('../Partials/phosphorIcons') %>
 <link rel="icon" type="image/svg+xml" href="/img/icone-ibico.svg">
+<%- include('../Partials/csrfMeta') %>
 </head>
 
 <body>
@@ -32,6 +33,7 @@
           </h2>
           <div class="wallet__actions">
             <form action="/carteira/contratante/adicionar-saldo" method="POST" data-envio-unico>
+<%- include('../Partials/csrfCampo') %>
               <input type="number" name="valor" min="0.01" max="99999999.99" step="0.01"
                 placeholder="Valor para adicionar" required>
 

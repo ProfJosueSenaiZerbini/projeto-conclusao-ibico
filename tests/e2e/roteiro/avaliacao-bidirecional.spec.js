@@ -11,7 +11,8 @@ import {
     listarCandidatos,
     aceitar,
     consultarBanco,
-    envelhecerFinalizacao
+    envelhecerFinalizacao,
+    postar
 } from '../support/cenario.js';
 
 const VALOR = 150;
@@ -25,10 +26,11 @@ const montarBicoEmAndamento = async (contratante, trabalhador, titulo) => {
     return bicoId;
 };
 
-const finalizar = (ctx, bicoId) => ctx.request.post(`${BASE}/bicos/${bicoId}/finalizar`, { failOnStatusCode: false });
+const finalizar = (ctx, bicoId) =>
+    postar(ctx.request, `${BASE}/bicos/${bicoId}/finalizar`, { failOnStatusCode: false });
 
 const avaliar = (ctx, bicoId, campos) =>
-    ctx.request.post(`${BASE}/bicos/${bicoId}/avaliacao`, { form: campos, failOnStatusCode: false });
+    postar(ctx.request, `${BASE}/bicos/${bicoId}/avaliacao`, { form: campos, failOnStatusCode: false });
 
 const bicoFinalizado = async (contratante, trabalhador, rotulo) => {
     const titulo = `${rotulo} ${sufixoUnico()}`;

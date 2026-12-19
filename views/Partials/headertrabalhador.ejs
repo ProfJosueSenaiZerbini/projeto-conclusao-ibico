@@ -37,6 +37,7 @@
 
       <!-- Permite encerrar a sessao sem depender de JavaScript. -->
       <form action="/logout" method="POST" style="margin: 0;">
+<%- include('csrfCampo') %>
         <button type="submit" class="logout-btn">Sair</button>
       </form>
     </div>

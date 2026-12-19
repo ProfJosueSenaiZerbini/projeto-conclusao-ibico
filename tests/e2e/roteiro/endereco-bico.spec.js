@@ -17,7 +17,8 @@ import {
     preencherEnderecoNaTela,
     CEP_TESTE,
     CEP_GERAL_TESTE,
-    CEP_INEXISTENTE_TESTE
+    CEP_INEXISTENTE_TESTE,
+    postar
 } from '../support/cenario.js';
 
 const preencherDadosBasicos = async (page, titulo) => {
@@ -145,7 +146,8 @@ test.describe('CT25 – Endereço do bico verificado pelo CEP', () => {
         });
 
         // Pelas rotas: CEP geral exige rua e bairro digitados, e a cidade enviada continua sendo ignorada.
-        const semBairro = await contratante.ctx.request.post(
+        const semBairro = await postar(
+            contratante.ctx.request,
             `${BASE}/bicos/novo`,
             formulario({
                 titulo: `CEP geral sem bairro ${sufixoUnico()}`,
@@ -185,7 +187,8 @@ test.describe('CT25 – Endereço do bico verificado pelo CEP', () => {
     });
 
     test('erro do servidor devolve o formulário com os valores digitados', async () => {
-        const resposta = await contratante.ctx.request.post(
+        const resposta = await postar(
+            contratante.ctx.request,
             `${BASE}/bicos/novo`,
             formulario({
                 titulo: 'Título mantido',
