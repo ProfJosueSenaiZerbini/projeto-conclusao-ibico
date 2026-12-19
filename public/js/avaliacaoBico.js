@@ -25,10 +25,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const resposta = await fetch(formAvaliacao.action, {
                 method: 'POST',
-                headers: {
+                headers: window.ibicoCsrf.cabecalhos({
                     Accept: 'application/json',
                     'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
-                },
+                }),
                 body: corpo.toString(),
                 credentials: 'same-origin'
             });

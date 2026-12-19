@@ -255,7 +255,7 @@
         try {
             const resposta = await fetch(chatData.urlEnviar, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: window.ibicoCsrf.cabecalhos({ 'Content-Type': 'application/json' }),
                 credentials: 'same-origin',
                 body: JSON.stringify({ texto: texto })
             });

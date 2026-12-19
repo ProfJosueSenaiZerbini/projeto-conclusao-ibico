@@ -44,10 +44,10 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const resposta = await fetch(formCancelar.action, {
                     method: 'POST',
-                    headers: {
+                    headers: window.ibicoCsrf.cabecalhos({
                         Accept: 'application/json',
                         'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
-                    },
+                    }),
                     body: new URLSearchParams({ motivo: campoMotivo.value }).toString(),
                     credentials: 'same-origin'
                 });
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const resposta = await fetch(form.action, {
                 method: 'POST',
-                headers: { Accept: 'application/json' },
+                headers: window.ibicoCsrf.cabecalhos({ Accept: 'application/json' }),
                 credentials: 'same-origin'
             });
 
