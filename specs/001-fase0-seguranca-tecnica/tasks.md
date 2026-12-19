@@ -33,12 +33,16 @@ Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run
 
 ## Fatia 4b · E2E estáveis e mais rápidos (PR 4b)
 
-- [ ] T039 Medir: rodar `npm test` uma vez e registrar o tempo total, os 10 testes mais lentos (duração) e quais falharam por tempo
-- [ ] T040 Trocar as esperas fixas (`waitForTimeout`, há 7 em `tests/e2e`) por esperas por estado (`expect(...).toBeVisible()`, `toHaveURL`, `waitForResponse`)
-- [ ] T041 Nos roteiros longos, criar contas e bicos pelo `request`/`postar` em vez de cliques sempre que o teste não for sobre aquela tela; manter pelo clique só o que o teste quer provar
-- [ ] T042 Mascote e animações: emular `reducedMotion: 'reduce'` (ou esperar o fim da animação), sem sleep
-- [ ] T043 Testes que continuam longos por natureza ganham `test.slow()` com comentário do porquê; NÃO aumentar o timeout global, NÃO ligar `retries` e NÃO pular teste
-- [ ] T044 Rodar a suíte completa 3 vezes seguidas sem nenhuma falha e registrar o tempo total antes e depois
+- [x] T039 Medir: rodar `npm test` uma vez e registrar o tempo total, os 10 testes mais lentos (duração) e quais falharam por tempo
+  - Medição (antes): 2 workers = 7,8 min, 3 falhas (mascote da landing, `fluxo-por-cliques` 164 e 213, estas por tempo); 1 worker = 8,1 min, 112 de 112.
+  - Mais lentos com 1 worker: `fluxo-por-cliques:37` 28,9 s; `notificacoes:70` 14,5 s; `fluxo-por-cliques:213` 13,8 s; `:472` 11,0 s; `avaliacao-bidirecional:231` 10,2 s; `:164` 9,7 s; `conversas:25` 8,6 s; `avaliacao-bidirecional:121` 8,3 s; `finalizacao-chat-avaliacao:200` 8,2 s; `fluxo-contratante:224` 8,0 s.
+- [x] T040 Trocar as esperas fixas (`waitForTimeout`, há 7 em `tests/e2e`) por esperas por estado (`expect(...).toBeVisible()`, `toHaveURL`, `waitForResponse`)
+- [x] T041 Nos roteiros longos, criar contas e bicos pelo `request`/`postar` em vez de cliques sempre que o teste não for sobre aquela tela; manter pelo clique só o que o teste quer provar
+- [x] T042 Mascote e animações: emular `reducedMotion: 'reduce'` (ou esperar o fim da animação), sem sleep
+- [x] T043 Testes que continuam longos por natureza ganham `test.slow()` com comentário do porquê; NÃO aumentar o timeout global, NÃO ligar `retries` e NÃO pular teste
+- [x] T044 Rodar a suíte completa 3 vezes seguidas sem nenhuma falha e registrar o tempo total antes e depois
+  - Depois, com 1 worker (`workers: process.env.CI ? 2 : 1`): 4,2, 3,5 e 3,4 min, as três com 112 de 112. Antes: 8,1 min com 1 worker e 7,8 min com 2 workers (3 falhas).
+  - Com 2 workers, após as trocas: uma rodada de 3,2 min passou e outra de 3,1 min teve 1 falha (`fluxo-por-cliques:44`, espera de 5 s pelo "Finalizado" depois do reload de 1,2 s). Por isso 1 worker fora do CI.
 
 ## Fatia 5 · US3: sessão e limite de login no banco, CPF fora da sessão (PR 5)
 
