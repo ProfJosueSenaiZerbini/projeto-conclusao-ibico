@@ -97,10 +97,15 @@ test.describe('Fluxo completo por cliques', () => {
         // Finaliza: SEM recarregar à mão, o botão Cancelar some e o formulário de avaliação aparece.
         await expect(pc.locator('#btn-cancelar-bico')).toHaveCount(1);
         await pc.locator('#btn-finalizar-bico').click();
+        // A tela finaliza por fetch, comemora ~1,2 s e então chama window.location.reload(): a URL não muda, então
+        // waitForURL não serve. O evento "load" é armado ANTES do clique de confirmação, para não perder o reload.
+        const recarregou = pc.waitForEvent('load');
+        recarregou.catch(() => {}); // se o teste falhar antes de esperar, a promessa não vira erro solto
         await pc.locator('#confirm-finalize-button').click();
         // A araponga comemora ANTES de a página recarregar (aguarda ~1,2 s).
         await expect(pc.locator('#feedback-finalizar-bico .mascote.araponga')).toBeVisible();
         await expect(pc.locator('#feedback-finalizar-bico')).toContainText('Serviço finalizado com sucesso');
+        await recarregou;
         await expect(pc.locator('#status-bico')).toContainText('Finalizado');
         await expect(pc.locator('#btn-cancelar-bico')).toHaveCount(0);
         await expect(pc.locator('#btn-finalizar-bico')).toHaveCount(0);
