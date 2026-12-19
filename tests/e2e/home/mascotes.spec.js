@@ -205,6 +205,30 @@ test.describe('Dica e erro nas telas internas', () => {
     });
 });
 
+// Dois quadros de animação depois do último gesto: dá à página a chance de reagir (o que o teste quer provar é que,
+// com movimento reduzido, ela não anima), sem dormir um tempo fixo.
+const aguardarQuadros = (page, quadros = 2) =>
+    page.evaluate(async (n) => {
+        for (let i = 0; i < n; i += 1) await new Promise((resolver) => requestAnimationFrame(resolver));
+    }, quadros);
+
+// Registra, desde o início da página, toda classe anima-* que aparece num mascote. O pouso dura menos de 1 s e a classe
+// sai sozinha; olhar "agora" depende da velocidade da máquina, e o registro não perde o momento.
+const registrarAnimacoes = (page) =>
+    page.addInitScript(() => {
+        window.__animacoesVistas = [];
+        new MutationObserver((mutacoes) => {
+            for (const { target } of mutacoes) {
+                if (!target.classList?.contains('mascote')) continue;
+                for (const classe of target.classList) {
+                    if (classe.startsWith('anima-') && !window.__animacoesVistas.includes(classe)) {
+                        window.__animacoesVistas.push(classe);
+                    }
+                }
+            }
+        }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    });
+
 test.describe('Movimento reduzido', () => {
     test.use({ reducedMotion: 'reduce' });
 
@@ -212,7 +236,7 @@ test.describe('Movimento reduzido', () => {
         await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
         await expect(page.locator('.mascote.araponga:visible')).toHaveCount(1);
         await page.locator('.landing-choice__option--hire').hover();
-        await page.waitForTimeout(500);
+        await aguardarQuadros(page);
 
         const alvos = '.mascote, .mascote *';
         expect(await animacoesAtivas(page, alvos)).toEqual([]);
@@ -230,7 +254,7 @@ test.describe('Movimento reduzido', () => {
         await page.locator('input[name="senha"]').fill('123456');
         await page.locator('#submitBtn').click();
         await expect(page.locator('#alerta-sistema .mascote.araponga')).toHaveClass(/estado-triste/);
-        await page.waitForTimeout(500);
+        await aguardarQuadros(page);
         expect(await animacoesAtivas(page, '.mascote, .mascote *, .alerta-sistema')).toEqual([]);
     });
 });
@@ -239,13 +263,16 @@ test.describe('Movimento normal', () => {
     test.use({ reducedMotion: 'no-preference' });
 
     test('na landing a ave pousa e, com o mouse em cima do cartão, bate asas; a API existe', async ({ page }) => {
+        await registrarAnimacoes(page);
         await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
         const cartao = page.locator('.landing-choice__option--hire');
         const mascote = cartao.locator('.mascote.araponga');
-        await expect(mascote).toHaveClass(/anima-pouso/);
-        await expect(mascote).not.toHaveClass(/anima-pouso/, { timeout: 5000 });
+        const vistas = () => page.evaluate(() => window.__animacoesVistas);
+        // O pouso aconteceu (o registro pega mesmo se a classe já saiu) e terminou sozinho.
+        await expect.poll(vistas).toContain('anima-pouso');
+        await expect(mascote).not.toHaveClass(/anima-pouso/);
         await cartao.hover();
-        await expect(mascote).toHaveClass(/anima-asas/);
+        await expect.poll(vistas).toContain('anima-asas');
         expect(
             await page.evaluate(() =>
                 ['comemorar', 'triste', 'asas'].every((n) => typeof window.Mascotes[n] === 'function')
