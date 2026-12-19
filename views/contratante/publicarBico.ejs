@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/css/mascotes.css">
   <%- include('../Partials/phosphorIcons') %>
 <link rel="icon" type="image/svg+xml" href="/img/icone-ibico.svg">
+<%- include('../Partials/csrfMeta') %>
 </head>
 
 <body>
@@ -54,6 +55,7 @@
           %>
           <div class="form-layout">
           <form action="/bicos/novo" method="POST" class="main-card" id="publicar-form" data-envio-unico>
+<%- include('../Partials/csrfCampo') %>
             <div class="input-group">
               <label>Título do Bico</label>
               <input type="text" name="titulo" placeholder="Ex: Montagem de móveis de escritório" value="<%= v.titulo || '' %>" required>

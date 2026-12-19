@@ -278,14 +278,14 @@ describe('telas com proteção CSRF', () => {
         let total = 0;
         for (const arquivo of views) {
             const codigo = readFileSync(arquivo, 'utf8');
-            for (const [, abertura, corpo] of codigo.matchAll(/(<form\b[^>]*>)([\s\S]*?)<\/form>/gi)) {
+            for (const [, abertura, corpo] of codigo.matchAll(/(<form\b(?:<%[\s\S]*?%>|[^>])*>)([\s\S]*?)<\/form>/gi)) {
                 if (!/method\s*=\s*["']post["']/i.test(abertura)) continue;
                 total += 1;
                 if (!/name=["']_csrf["']|csrfCampo/.test(corpo))
                     sem.push(`${relativo(arquivo)}: ${abertura.slice(0, 70)}`);
             }
         }
-        assert.ok(total >= 17, `esperava ao menos 17 formulários POST, achei ${total}`);
+        assert.ok(total >= 19, `esperava ao menos 19 formulários POST, achei ${total}`);
         assert.deepEqual(sem, []);
     });
 
@@ -313,15 +313,11 @@ describe('telas com proteção CSRF', () => {
         assert.deepEqual(sem.map(relativo), []);
     });
 
-    test('toda view que carrega um desses scripts inclui o csrfMeta (meta + csrf.js)', () => {
-        const mudam = scripts
-            .filter((arquivo) => /method:\s*['"](POST|PUT|PATCH|DELETE)['"]/i.test(readFileSync(arquivo, 'utf8')))
-            .map((arquivo) => path.basename(arquivo));
+    test('toda página completa (com </head>) inclui o csrfMeta: o notificacoes.js vem do header parcial', () => {
         const sem = [];
         for (const arquivo of views) {
             const codigo = readFileSync(arquivo, 'utf8');
-            if (mudam.some((nome) => codigo.includes(`/js/${nome}`)) && !codigo.includes('csrfMeta'))
-                sem.push(relativo(arquivo));
+            if (/<\/head>/i.test(codigo) && !codigo.includes('csrfMeta')) sem.push(relativo(arquivo));
         }
         assert.deepEqual(sem, []);
     });

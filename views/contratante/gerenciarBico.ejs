@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/css/mascotes.css">
   <%- include('../Partials/phosphorIcons') %>
 <link rel="icon" type="image/svg+xml" href="/img/icone-ibico.svg">
+<%- include('../Partials/csrfMeta') %>
 </head>
 
 <body>
@@ -55,6 +56,7 @@
           <div class="job-summary__actions">
             <% if (bico.status==='Em andamento') { %>
               <form id="form-finalizar-bico" class="job-summary__action" action="/bicos/<%= bico.id %>/finalizar" method="POST">
+<%- include('../Partials/csrfCampo') %>
                 <button id="btn-finalizar-bico" class="manage-job__button manage-job__button--primary" type="submit">
                   Finalizar Serviço
                 </button>
@@ -62,6 +64,7 @@
             <% } %>
             <% if (podeCancelar) { %>
               <form id="form-cancelar-bico" class="job-summary__action" action="/bicos/<%= bico.id %>/cancelar" method="POST">
+<%- include('../Partials/csrfCampo') %>
                 <button id="btn-cancelar-bico" class="manage-job__button manage-job__button--danger" type="submit">
                   Cancelar bico
                 </button>
@@ -121,6 +124,7 @@
                         <div class="candidate-card__actions">
                           <!-- Form Aceitar -->
                           <form action="/bicos/candidaturas/status" method="POST" data-envio-unico="candidatura">
+<%- include('../Partials/csrfCampo') %>
                             <input type="hidden" name="candidatura_id" value="<%= c.candidatura_id %>">
                             <input type="hidden" name="novo_status" value="Aceito">
                             <button class="manage-job__button manage-job__button--primary" type="submit">Aceitar</button>
@@ -128,6 +132,7 @@
 
                           <!-- Form Recusar -->
                           <form action="/bicos/candidaturas/status" method="POST" data-envio-unico="candidatura">
+<%- include('../Partials/csrfCampo') %>
                             <input type="hidden" name="candidatura_id" value="<%= c.candidatura_id %>">
                             <input type="hidden" name="novo_status" value="Recusado">
                             <button class="manage-job__button manage-job__button--danger" type="submit">Recusar</button>

@@ -95,6 +95,7 @@
       <span class="sidebar-account__name"><%= usuario && usuario.nome ? usuario.nome : 'Contratante' %></span>
     </a>
     <form action="/logout" method="POST" class="sidebar-logout-form">
+<%- include('csrfCampo') %>
       <button type="submit" class="sidebar-logout" aria-label="Sair" title="Sair">
         <i class="ph ph-sign-out" aria-hidden="true"></i>
         <span class="sidebar-nav__label">Sair</span>

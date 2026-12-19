@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/css/mascotes.css">
   <%- include('Partials/phosphorIcons') %>
 <link rel="icon" type="image/svg+xml" href="/img/icone-ibico.svg">
+<%- include('Partials/csrfMeta') %>
 </head>
 
 <body class="theme-contratante">
@@ -90,6 +91,7 @@
           </div>
 
           <form action="/cadastrar" method="POST" id="cadastroForm">
+<%- include('Partials/csrfCampo') %>
             <input type="hidden" name="tipoPerfil" id="tipoPerfilInput"
               value="<%= dados?.tipoPerfil || 'Contratante' %>">
 

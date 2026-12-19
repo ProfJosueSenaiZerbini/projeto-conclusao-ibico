@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/css/mascotes.css">
     <%- include('Partials/phosphorIcons') %>
 <link rel="icon" type="image/svg+xml" href="/img/icone-ibico.svg">
+<%- include('Partials/csrfMeta') %>
 </head>
 
 <body>
@@ -28,6 +29,7 @@
 
 
                 <form action="/login" method="POST">
+<%- include('Partials/csrfCampo') %>
                     <!-- Campo oculto para enviar o tipo de perfil (contratante ou trabalhador) -->
                     <input type="hidden" name="tipoPerfil" id="tipoPerfilInput" value="<%= (typeof tipoPerfil !== 'undefined' && String(tipoPerfil).toLowerCase() === 'trabalhador') ? 'trabalhador' : 'contratante' %>">
 

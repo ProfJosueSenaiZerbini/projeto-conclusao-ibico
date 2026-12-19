@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/css/detalhesBico.css">
   <link rel="stylesheet" href="/css/mascotes.css">
 <link rel="icon" type="image/svg+xml" href="/img/icone-ibico.svg">
+<%- include('Partials/csrfMeta') %>
 </head>
 
 <body class="<%= usuario.tipo_perfil && usuario.tipo_perfil.toLowerCase() === 'trabalhador' ? 'worker-details' : '' %>">
@@ -227,6 +228,7 @@
                               Depois de cancelar, você não poderá se candidatar novamente a este serviço.
                             </p>
                             <form class="modal-cancelar__form" action="/bicos/candidaturas/cancelar" method="POST">
+<%- include('Partials/csrfCampo') %>
                               <input type="hidden" name="bico_id" value="<%= bico.id %>">
                               <div class="modal-cancelar__acoes">
                                 <a href="#cancelar-candidatura" class="modal-cancelar__voltar" data-fechar>Voltar</a>
@@ -241,6 +243,7 @@
                           <% } else if (bico.status==='Aberto' ) { %>
                             <!-- Ainda não se candidatou e o bico está aberto -->
                             <form class="candidatura-form" action="/bicos/candidatar" method="POST">
+<%- include('Partials/csrfCampo') %>
 
                               <input type="hidden" name="bico_id" value="<%= bico.id %>">
 
