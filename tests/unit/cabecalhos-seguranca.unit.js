@@ -61,6 +61,10 @@ describe('cabeçalhos de segurança', () => {
         assert.equal(resposta.headers.get('x-content-type-options'), 'nosniff');
     });
 
+    test('Referrer-Policy same-origin: com no-referrer o navegador manda "Origin: null" em todo POST e o CSRF recusaria', () => {
+        assert.equal(resposta.headers.get('referrer-policy'), 'same-origin');
+    });
+
     test('sem HSTS e sem upgrade-insecure-requests (o iBico roda em http://localhost)', () => {
         const csp = diretivas(resposta.headers.get('content-security-policy'));
         assert.equal(resposta.headers.get('strict-transport-security'), null);
