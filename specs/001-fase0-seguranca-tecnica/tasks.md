@@ -29,7 +29,7 @@ Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run
 - [x] T012 `middleware/csrfMiddleware.js` (D2) + mensagem de página desatualizada
 - [x] T013 Campo `_csrf` nas 12 views com `method="post"`; `<meta name="csrf-token">` no layout
 - [x] T014 `public/js/csrf.js` e cabeçalho `X-CSRF-Token` nos 5 arquivos com `fetch`
-- [ ] T015 Upload de foto: checagem depois do multer; rodar todos os E2E (feito o código e o helper `postar`; faltam rodar os E2E, com o MariaDB desligado)
+- [x] T015 Upload de foto: checagem depois do multer; rodar todos os E2E
 
 ## Fatia 5 · US3: sessão e limite de login no banco, CPF fora da sessão (PR 5)
 
