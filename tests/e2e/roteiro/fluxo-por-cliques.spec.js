@@ -20,7 +20,7 @@ import {
 
 const VALOR = 150;
 
-// Único goto permitido: a tela de login. Depois disso, tudo é clique.
+// Único goto da jornada completa (primeiro teste): a tela de login. Depois disso, tudo é clique.
 const entrarPelaTela = async (page, email, tipoPerfil) => {
     await page.goto(`${BASE}/login`, { waitUntil: 'domcontentloaded' });
     await page.locator(tipoPerfil === 'contratante' ? '#btnHire' : '#btnWork').click();
@@ -29,6 +29,13 @@ const entrarPelaTela = async (page, email, tipoPerfil) => {
     await page.locator('#submitBtn').click();
     await page.waitForURL(tipoPerfil === 'contratante' ? /\/homeContratante$/ : /\/hometrabalhador$/);
 };
+
+// Para os testes que não são sobre o login: criarConta já entrou pelo request (a sessão está no contexto), então a página
+// só abre a home do perfil e o resto continua por cliques.
+const abrirHome = (page, tipoPerfil) =>
+    page.goto(`${BASE}/${tipoPerfil === 'contratante' ? 'homeContratante' : 'hometrabalhador'}`, {
+        waitUntil: 'domcontentloaded'
+    });
 
 const saldoDoMenu = (page) => page.locator('.sidebar-balance strong');
 const irPara = (page, titulo) => page.locator(`a[title="${titulo}"]`).first().click();
@@ -167,7 +174,7 @@ test.describe('Saldo do menu lateral', () => {
         const titulo = `Saldo menu ${sufixoUnico()}`;
 
         const pc = await contratante.ctx.newPage();
-        await entrarPelaTela(pc, contratante.email, 'contratante');
+        await abrirHome(pc, 'contratante');
         await expect(saldoDoMenu(pc)).toContainText('0,00');
 
         // Adicionar saldo (por clique).
@@ -220,7 +227,7 @@ test.describe('Aceitar sem saldo: alerta estilizado', () => {
         expect((await candidatar(trabalhador.ctx, bicoId)).status()).toBe(302);
 
         const pc = await contratante.ctx.newPage();
-        await entrarPelaTela(pc, contratante.email, 'contratante');
+        await abrirHome(pc, 'contratante');
         await irPara(pc, 'Bicos');
         await pc
             .locator('.job-card', { hasText: titulo })
@@ -361,7 +368,7 @@ test.describe('Abas do painel de bicos do contratante', () => {
         ).toBe(200);
 
         const pc = await contratante.ctx.newPage();
-        await entrarPelaTela(pc, contratante.email, 'contratante');
+        await abrirHome(pc, 'contratante');
         await irPara(pc, 'Bicos');
 
         // Aba Ativos (padrão): só Aberto e Em andamento.
@@ -436,7 +443,7 @@ test.describe('Abas do painel de bicos do contratante', () => {
         expect((await aceitar(contratante.ctx, c.candidaturaId)).status()).toBe(302);
 
         const pt = await trabalhador.ctx.newPage();
-        await entrarPelaTela(pt, trabalhador.email, 'trabalhador');
+        await abrirHome(pt, 'trabalhador');
         await pt.getByRole('link', { name: 'Histórico' }).first().click();
         // Aceitos: o card tem link para os detalhes do bico (título e "Ver detalhes").
         await expect(pt.locator('#aceitos').getByRole('link', { name: /Ver detalhes/i })).toHaveAttribute(
@@ -489,7 +496,7 @@ test.describe('Selo "Prazo encerrado"', () => {
 
         // Contratante: aba Concluídos de "Meus Bicos" e home (o card não conta bico com prazo vencido).
         const pc = await contratante.ctx.newPage();
-        await entrarPelaTela(pc, contratante.email, 'contratante');
+        await abrirHome(pc, 'contratante');
         await expect(pc.locator('#valor-para-avaliar')).toHaveText('0');
         await irPara(pc, 'Bicos');
         await pc.locator('#aba-concluidos').click();
@@ -499,7 +506,7 @@ test.describe('Selo "Prazo encerrado"', () => {
 
         // Trabalhador: Histórico, aba Concluídos.
         const pt = await trabalhador.ctx.newPage();
-        await entrarPelaTela(pt, trabalhador.email, 'trabalhador');
+        await abrirHome(pt, 'trabalhador');
         await expect(pt.locator('#valor-para-avaliar')).toHaveText('0');
         await pt.getByRole('link', { name: 'Histórico' }).first().click();
         await pt.locator('#tab-concluidos').click();

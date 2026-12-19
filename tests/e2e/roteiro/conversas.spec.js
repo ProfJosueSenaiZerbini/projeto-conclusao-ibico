@@ -2,7 +2,6 @@
 import { test, expect } from '@playwright/test';
 import {
     BASE,
-    SENHA,
     criarConta,
     sufixoUnico,
     adicionarSaldo,
@@ -12,14 +11,12 @@ import {
     aceitar
 } from '../support/cenario.js';
 
-const entrarPelaTela = async (page, email, tipoPerfil) => {
-    await page.goto(`${BASE}/login`, { waitUntil: 'domcontentloaded' });
-    await page.locator(tipoPerfil === 'contratante' ? '#btnHire' : '#btnWork').click();
-    await page.locator('input[name="email"]').fill(email);
-    await page.locator('input[name="senha"]').fill(SENHA);
-    await page.locator('#submitBtn').click();
-    await page.waitForURL(tipoPerfil === 'contratante' ? /\/homeContratante$/ : /\/hometrabalhador$/);
-};
+// O assunto do teste é a tela de conversas, não o login: criarConta já entrou pelo request (a sessão está no contexto),
+// então a página só abre a home do perfil.
+const abrirHome = (page, tipoPerfil) =>
+    page.goto(`${BASE}/${tipoPerfil === 'contratante' ? 'homeContratante' : 'hometrabalhador'}`, {
+        waitUntil: 'domcontentloaded'
+    });
 
 test.describe('Conversas', () => {
     test('contratante e trabalhador abrem a conversa pelo menu e voltam para a lista', async ({ browser }) => {
@@ -36,7 +33,7 @@ test.describe('Conversas', () => {
 
         // Contratante: sidebar > Conversas > abrir a conversa > voltar.
         const paginaC = await contratante.ctx.newPage();
-        await entrarPelaTela(paginaC, contratante.email, 'contratante');
+        await abrirHome(paginaC, 'contratante');
         await paginaC.locator('a[title="Conversas"]').first().click();
         await expect(paginaC).toHaveURL(/\/conversas$/);
         await expect(paginaC.locator('a[title="Conversas"]').first()).toHaveClass(/active/);
@@ -54,7 +51,7 @@ test.describe('Conversas', () => {
 
         // Trabalhador: navbar > Conversas > a mensagem do contratante aparece na prévia.
         const paginaT = await trabalhador.ctx.newPage();
-        await entrarPelaTela(paginaT, trabalhador.email, 'trabalhador');
+        await abrirHome(paginaT, 'trabalhador');
         await paginaT.locator('.navbar__links a', { hasText: 'Conversas' }).click();
         await expect(paginaT).toHaveURL(/\/conversas$/);
         const conversaT = paginaT.locator('.conversa', { hasText: titulo });
@@ -67,7 +64,7 @@ test.describe('Conversas', () => {
     test('sem conversas: mostra o estado vazio', async ({ browser }) => {
         const trabalhador = await criarConta(browser, 'trabalhador', 'cv_v');
         const pagina = await trabalhador.ctx.newPage();
-        await entrarPelaTela(pagina, trabalhador.email, 'trabalhador');
+        await abrirHome(pagina, 'trabalhador');
         await pagina.locator('.navbar__links a', { hasText: 'Conversas' }).click();
         await expect(pagina.getByRole('heading', { name: 'Nenhuma conversa por enquanto' })).toBeVisible();
         await expect(pagina.locator('.mascote-vazio')).toBeVisible();
