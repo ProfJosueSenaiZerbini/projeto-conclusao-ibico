@@ -3,8 +3,11 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
     testDir: './tests/e2e',
 
-    // Com o paralelismo padrão o Firefox cai e há timeouts por sobrecarga; 2 workers rodam a suíte estável.
-    workers: 2,
+    // Com o paralelismo padrão o Firefox cai e há timeouts por sobrecarga. No CI, 2 workers rodam a suíte estável.
+    // No PC de desenvolvimento, a medição da T039 (spec 001, fatia 4b) mostrou 7,8 min com 2 workers e 3 testes
+    // falhando por tempo, contra 8,1 min com 1 worker e 112 de 112 passando: o segundo worker quase não ganha tempo
+    // e causa as falhas por sobrecarga. Por isso 1 worker fora do CI.
+    workers: process.env.CI ? 2 : 1,
 
     // No GitHub Actions também gera o relatório HTML (playwright-report/), publicado como artifact se falhar.
     reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

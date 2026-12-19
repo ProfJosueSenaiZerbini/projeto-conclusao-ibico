@@ -64,12 +64,23 @@ const abrirPaginaDoTrabalhador = async (ctx) => {
     return page;
 };
 
+// Espera `quantidade` consultas de notificações respondidas com sucesso (a página consulta a cada 300 ms): prova que a
+// página já consultou o servidor, em vez de dormir um tempo fixo e torcer. Chame antes da ação que dispara a consulta.
+const esperarConsultas = async (page, quantidade) => {
+    for (let i = 0; i < quantidade; i += 1) {
+        await page.waitForResponse(
+            (r) => new URL(r.url()).pathname === '/notificacoes' && r.request().method() === 'GET' && r.ok()
+        );
+    }
+};
+
 const contador = (page) => page.locator('#notificacoesContador');
 
 test.describe('CT28 – Notificações do trabalhador', () => {
     test('aceite e recusa automática chegam com aviso, contador e som; abrir o painel marca como lidas', async ({
         browser
     }) => {
+        test.slow(); // triplica o limite só deste teste: três contas, duas páginas com consulta a cada 300 ms e o ciclo aceite/recusa/painel/recarga.
         const contratante = await criarConta(browser, 'contratante', 'ct28contr');
         const escolhido = await criarConta(browser, 'trabalhador', 'ct28escolhido');
         const outro = await criarConta(browser, 'trabalhador', 'ct28outro');
@@ -85,7 +96,7 @@ test.describe('CT28 – Notificações do trabalhador', () => {
         await expect(contador(paginaEscolhido)).toBeHidden();
 
         // Candidatar-se não gera notificação para o próprio trabalhador.
-        await paginaEscolhido.waitForTimeout(800);
+        await esperarConsultas(paginaEscolhido, 2);
         await expect(paginaEscolhido.locator('.notificacoes-aviso')).toHaveCount(0);
 
         const candidatos = await listarCandidatos(contratante.ctx, bicoId);
@@ -106,7 +117,7 @@ test.describe('CT28 – Notificações do trabalhador', () => {
         );
 
         // O aviso não se repete nos ciclos seguintes nem ao recarregar.
-        await paginaEscolhido.waitForTimeout(1000);
+        await esperarConsultas(paginaEscolhido, 3);
         await expect(aviso).toHaveCount(1);
 
         // Abrir o painel: a notificação aparece com link para o bico e o contador some.
@@ -116,8 +127,7 @@ test.describe('CT28 – Notificações do trabalhador', () => {
         await expect(item.locator('a')).toHaveAttribute('href', `/bicos/${bicoId}`);
         await expect(contador(paginaEscolhido)).toBeHidden();
 
-        await paginaEscolhido.reload();
-        await paginaEscolhido.waitForTimeout(800);
+        await Promise.all([esperarConsultas(paginaEscolhido, 2), paginaEscolhido.reload()]);
         await expect(contador(paginaEscolhido)).toBeHidden();
         await expect(paginaEscolhido.locator('.notificacoes-aviso')).toHaveCount(0);
 

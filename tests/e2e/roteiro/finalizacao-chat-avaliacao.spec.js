@@ -198,6 +198,7 @@ test.describe('CT12 – Chat entre participantes e bloqueio para terceiros', () 
 
 test.describe('CT13 – Avaliação de bico finalizado', () => {
     test('a avaliação aparece no perfil público do trabalhador com a média certa', async ({ browser }) => {
+        test.slow(); // triplica o limite só deste teste: duas contas, bico finalizado, avaliação e perfil público.
         const contratante = await criarConta(browser, 'contratante', 'ct13c');
         const trabalhador = await criarConta(browser, 'trabalhador', 'ct13t');
 

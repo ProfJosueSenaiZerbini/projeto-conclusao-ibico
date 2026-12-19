@@ -222,6 +222,7 @@ test.describe('Fluxo Completo E2E - Área do Contratante (iBico)', () => {
         });
 
         test('Deve abrir o Modal Editar Perfil, preencher dados e testar ações', async ({ page }) => {
+            test.slow(); // triplica o limite só deste teste: abre o modal e confere dezenas de campos e ações em sequência.
             // Abre o modal de edição de perfil
             const btnEditar = page
                 .getByRole('button', { name: /editar perfil|editar/i })
