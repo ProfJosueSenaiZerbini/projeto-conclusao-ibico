@@ -9,6 +9,9 @@ process.env.DB_PORT = '1';
 process.env.DB_NAME = 'banco_inexistente_testes_unitarios';
 
 const { criarAutenticadorUsuario } = await import('../../controllers/authController.js');
+// Estes testes usam o limitador em memória; o do banco (padrão do controller) tem testes próprios.
+const { criarLimitadorTentativas, MAXIMO_TENTATIVAS_LOGIN, JANELA_TENTATIVAS_LOGIN_MS } =
+    await import('../../services/limiteTentativas.js');
 const { default: pool } = await import('../../config/database.js');
 
 after(async () => {
@@ -110,10 +113,11 @@ describe('login renova a sessão (#161)', () => {
         const res = criarRespostaLogin();
         const banco = { query: async () => [{ ...usuarioDoBanco }] };
 
-        await criarAutenticadorUsuario(banco, hasherFalso)(
-            { body: { email: 'ana@exemplo.com', senha: 'certa1' }, session: sessao, ip: '1.1.1.1' },
-            res
-        );
+        await criarAutenticadorUsuario(
+            banco,
+            hasherFalso,
+            criarLimitadorTentativas()
+        )({ body: { email: 'ana@exemplo.com', senha: 'certa1' }, session: sessao, ip: '1.1.1.1' }, res);
 
         assert.equal(res.destino, '/homeContratante');
         assert.equal(sessao.regeneracoes, 1);
@@ -129,10 +133,11 @@ describe('login renova a sessão (#161)', () => {
         const res = criarRespostaLogin();
         const banco = { query: async () => [{ ...usuarioDoBanco }] };
 
-        await criarAutenticadorUsuario(banco, hasherFalso)(
-            { body: { email: 'ana@exemplo.com', senha: 'errada1' }, session: sessao, ip: '1.1.1.2' },
-            res
-        );
+        await criarAutenticadorUsuario(
+            banco,
+            hasherFalso,
+            criarLimitadorTentativas()
+        )({ body: { email: 'ana@exemplo.com', senha: 'errada1' }, session: sessao, ip: '1.1.1.2' }, res);
 
         assert.equal(res.statusCode, 400);
         assert.equal(sessao.regeneracoes, 0);
@@ -146,10 +151,11 @@ describe('login renova a sessão (#161)', () => {
         const res = criarRespostaLogin();
         const banco = { query: async () => [{ ...usuarioDoBanco }] };
 
-        await criarAutenticadorUsuario(banco, hasherFalso)(
-            { body: { email: 'ana@exemplo.com', senha: 'certa1' }, session: sessao, ip: '1.1.1.3' },
-            res
-        );
+        await criarAutenticadorUsuario(
+            banco,
+            hasherFalso,
+            criarLimitadorTentativas()
+        )({ body: { email: 'ana@exemplo.com', senha: 'certa1' }, session: sessao, ip: '1.1.1.3' }, res);
         console.error = erro;
 
         assert.equal(res.statusCode, 500);
@@ -160,8 +166,6 @@ describe('login renova a sessão (#161)', () => {
 
 // ------------------------------------------------- mensagem única e limite de tentativas (#160)
 const { MENSAGEM_LOGIN_INVALIDO, MENSAGEM_LOGIN_BLOQUEADO } = await import('../../controllers/authController.js');
-const { criarLimitadorTentativas, MAXIMO_TENTATIVAS_LOGIN, JANELA_TENTATIVAS_LOGIN_MS } =
-    await import('../../services/limiteTentativas.js');
 
 // Relógio controlado pelo teste.
 const criarRelogio = () => {
