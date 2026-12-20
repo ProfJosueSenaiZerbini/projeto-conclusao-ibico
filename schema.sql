@@ -186,9 +186,25 @@ CREATE TABLE IF NOT EXISTS notificacoes_leitura (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
+-- Sessões do Express e limite de tentativas de login (migração 006).
+CREATE TABLE IF NOT EXISTS sessoes (
+    sid VARCHAR(128) PRIMARY KEY,
+    dados MEDIUMTEXT NOT NULL,
+    expira_em DATETIME NOT NULL,
+
+    INDEX idx_sessoes_expira_em (expira_em)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS tentativas_login (
+    chave VARCHAR(255) PRIMARY KEY,
+    falhas INT NOT NULL DEFAULT 0,
+    inicio BIGINT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
 -- Controle de versão do banco (usado por `npm run migrar`).
--- O schema.sql já traz tudo das migrações 001 a 005, então elas entram como aplicadas.
--- Migrações novas (006 em diante) são aplicadas pelo `npm run migrar`.
+-- O schema.sql já traz tudo das migrações 001 a 006, então elas entram como aplicadas.
+-- Migrações novas (007 em diante) são aplicadas pelo `npm run migrar`.
 CREATE TABLE IF NOT EXISTS versao_banco (
     nome VARCHAR(100) PRIMARY KEY,
     aplicada_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -199,4 +215,5 @@ INSERT IGNORE INTO versao_banco (nome) VALUES
     ('002_avaliacao_bidirecional.sql'),
     ('003_endereco_bico.sql'),
     ('004_foto_perfil.sql'),
-    ('005_notificacoes.sql');
+    ('005_notificacoes.sql'),
+    ('006_sessoes_tentativas_login.sql');
