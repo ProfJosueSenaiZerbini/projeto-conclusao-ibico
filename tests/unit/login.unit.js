@@ -128,6 +128,32 @@ describe('login renova a sessão (#161)', () => {
         assert.equal(sessao.usuario.senha, undefined, 'o hash da senha não vai para a sessão');
     });
 
+    test('o CPF não vai para a sessão nem é lido na consulta do login (LGPD, FR-006)', async () => {
+        const sessao = criarSessaoFalsa();
+        const res = criarRespostaLogin();
+        const consultas = [];
+        const banco = {
+            query: async (sql) => {
+                consultas.push(sql);
+                return [{ ...usuarioDoBanco }];
+            }
+        };
+
+        await criarAutenticadorUsuario(
+            banco,
+            hasherFalso,
+            criarLimitadorTentativas()
+        )({ body: { email: 'ana@exemplo.com', senha: 'certa1' }, session: sessao, ip: '1.1.1.9' }, res);
+
+        assert.equal(res.destino, '/homeContratante');
+        assert.equal(sessao.usuario.cpf, undefined);
+        assert.ok(!JSON.stringify(sessao).includes(usuarioDoBanco.cpf), 'o CPF não aparece em lugar nenhum da sessão');
+        assert.ok(
+            consultas.every((sql) => !/\bcpf\b/i.test(sql)),
+            'a consulta do login não seleciona cpf'
+        );
+    });
+
     test('senha errada não renova nem grava nada na sessão', async () => {
         const sessao = criarSessaoFalsa();
         const res = criarRespostaLogin();

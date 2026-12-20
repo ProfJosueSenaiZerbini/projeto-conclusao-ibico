@@ -195,10 +195,9 @@ test.describe('Fluxo Completo E2E - Área do Contratante (iBico)', () => {
         });
 
         test('Deve testar os botões de dados e segurança do Perfil', async ({ page }) => {
-            // Botão Ocultar (CPF)
-            const btnOcultar = page.getByRole('button', { name: /ocultar|mostrar/i });
-            await expect(btnOcultar).toBeVisible();
-            await btnOcultar.click();
+            // CPF só mascarado, sem botão para mostrar (FR-006)
+            await expect(page.locator('#cpfValor')).toHaveText(/^\*\*\*\.\d{3}\.\d{3}-\*\*$/);
+            await expect(page.getByRole('button', { name: /ocultar|mostrar/i })).toHaveCount(0);
 
             // Botão Alterar senha: abre o modal
             const btnSenha = page.getByRole('button', { name: /alterar senha/i });

@@ -99,10 +99,7 @@
                     <div class="campo">
                         <label>CPF</label>
                         <div class="campo-linha">
-                            <span class="campo-valor mono" id="cpfValor" data-cpf="<%= usuario.cpf %>"><%= usuario.cpf %></span>
-                            <button type="button" class="btn-link" id="btnToggleCpf" aria-pressed="false">
-                                <span id="cpfToggleTexto">Ocultar</span>
-                            </button>
+                            <span class="campo-valor mono" id="cpfValor"><%= usuario.cpfMascarado %></span>
                         </div>
                     </div>
 
@@ -156,7 +153,7 @@
                 </div>
                 <div class="modal-group">
                     <label>CPF (não alterável)</label>
-                    <input type="text" value="<%= usuario.cpf %>" disabled class="input-disabled">
+                    <input type="text" value="<%= usuario.cpfMascarado %>" disabled class="input-disabled">
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn-modal-cancel" data-fechar="modalEditarPerfil">Cancelar</button>

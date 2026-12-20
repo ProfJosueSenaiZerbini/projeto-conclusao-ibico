@@ -53,21 +53,6 @@
         });
     });
 
-    // ---------- Mostrar / ocultar CPF ----------
-    const btnCpf = document.getElementById('ptBtnCpf');
-    const cpfValor = document.getElementById('ptCpfValor');
-    const cpfTexto = document.getElementById('ptCpfTexto');
-    if (btnCpf && cpfValor) {
-        const cpfReal = cpfValor.getAttribute('data-cpf') || '';
-        let oculto = false;
-        btnCpf.addEventListener('click', function () {
-            oculto = !oculto;
-            cpfValor.textContent = oculto ? cpfReal.replace(/\d/g, '•') : cpfReal;
-            cpfTexto.textContent = oculto ? 'Mostrar' : 'Ocultar';
-            btnCpf.setAttribute('aria-pressed', String(oculto));
-        });
-    }
-
     // ---------- Validação: confirmar nova senha ----------
     const formSenha = document.getElementById('ptFormSenha');
     if (formSenha) {

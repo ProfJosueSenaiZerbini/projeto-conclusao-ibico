@@ -184,7 +184,7 @@ export const criarAutenticadorUsuario =
             }
 
             const usuarios = await banco.query(
-                'SELECT id, nome, email, cpf, senha, tipo_perfil, saldo_simulado FROM usuarios WHERE email = ?',
+                'SELECT id, nome, email, senha, tipo_perfil, saldo_simulado FROM usuarios WHERE email = ?',
                 [emailLimpo]
             );
 
@@ -229,7 +229,6 @@ export const criarAutenticadorUsuario =
                 id: usuario.id,
                 nome: usuario.nome,
                 email: usuario.email,
-                cpf: usuario.cpf,
                 tipo_perfil: usuario.tipo_perfil,
                 saldo_simulado: usuario.saldo_simulado
             };
