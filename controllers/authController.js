@@ -2,7 +2,7 @@ import pool from '../config/database.js';
 import bcrypt from 'bcrypt';
 import { SQL_FINALIZADO_EM, contarBicosParaAvaliar, montarSeloAvaliacao } from './avaliacaoRegras.js';
 import { renovarSessao, versaoDaSenha } from '../services/sessaoService.js';
-import { criarLimitadorTentativasBanco } from '../services/limiteTentativas.js';
+import { chaveTentativaLogin, criarLimitadorTentativasBanco } from '../services/limiteTentativas.js';
 import {
     normalizarCPF,
     validarConfirmacaoSenha,
@@ -177,7 +177,7 @@ export const criarAutenticadorUsuario =
         }
 
         // Limite de tentativas por IP + e-mail (#160): bloqueia antes de consultar o banco.
-        const chaveTentativas = `${req.ip}|${emailLimpo}`;
+        const chaveTentativas = chaveTentativaLogin(req.ip, emailLimpo);
         try {
             if (await limitador.bloqueado(chaveTentativas)) {
                 return mostrarErro(MENSAGEM_LOGIN_BLOQUEADO, 429);

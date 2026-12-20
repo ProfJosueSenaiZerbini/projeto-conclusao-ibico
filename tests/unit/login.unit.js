@@ -10,7 +10,7 @@ process.env.DB_NAME = 'banco_inexistente_testes_unitarios';
 
 const { criarAutenticadorUsuario } = await import('../../controllers/authController.js');
 // Estes testes usam o limitador em memória; o do banco (padrão do controller) tem testes próprios.
-const { criarLimitadorTentativas, MAXIMO_TENTATIVAS_LOGIN, JANELA_TENTATIVAS_LOGIN_MS } =
+const { criarLimitadorTentativas, MAXIMO_TENTATIVAS_LOGIN, JANELA_TENTATIVAS_LOGIN_MS, chaveTentativaLogin } =
     await import('../../services/limiteTentativas.js');
 const { default: pool } = await import('../../config/database.js');
 
@@ -378,5 +378,28 @@ describe('limite de tentativas de login (#160)', () => {
 
         const res = await tentarLogin({ banco, limitador, email: 'ana@exemplo.com', senha: 'certa1' });
         assert.equal(res.destino, '/homeContratante');
+    });
+});
+
+describe('chave do limite de login (LGPD)', () => {
+    test('o login entrega ao limitador a chave com hash, nunca o IP nem o e-mail', async () => {
+        const chaves = [];
+        const limitador = {
+            bloqueado: async (chave) => chaves.push(chave) && false,
+            registrarFalha: async (chave) => chaves.push(chave),
+            limpar: async (chave) => chaves.push(chave)
+        };
+
+        await tentarLogin({
+            banco: criarBancoLogin(),
+            limitador,
+            email: 'ana@exemplo.com',
+            senha: 'errada1',
+            ip: '203.0.113.7'
+        });
+
+        assert.ok(chaves.length >= 2);
+        for (const chave of chaves) assert.equal(chave, chaveTentativaLogin('203.0.113.7', 'ana@exemplo.com'));
+        assert.ok(!chaves.join('').includes('ana@exemplo.com'));
     });
 });

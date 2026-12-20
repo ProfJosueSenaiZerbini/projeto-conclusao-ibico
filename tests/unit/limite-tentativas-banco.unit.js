@@ -130,3 +130,30 @@ describe('limite de tentativas de login no banco', () => {
         assert.deepEqual([...banco.tabela.keys()], ['nova']);
     });
 });
+
+// ---------------------------------------------------------------- chave com hash (LGPD, princípio VI)
+const { chaveTentativaLogin } = await import('../../services/limiteTentativas.js');
+
+describe('chaveTentativaLogin: o banco não guarda IP nem e-mail em texto puro', () => {
+    test('64 caracteres hexadecimais (sha256)', () => {
+        assert.match(chaveTentativaLogin('203.0.113.7', 'ana@exemplo.com'), /^[0-9a-f]{64}$/);
+    });
+
+    test('igual para o mesmo IP e e-mail; diferente para outro e-mail ou outro IP', () => {
+        const base = chaveTentativaLogin('203.0.113.7', 'ana@exemplo.com');
+        assert.equal(chaveTentativaLogin('203.0.113.7', 'ana@exemplo.com'), base);
+        assert.notEqual(chaveTentativaLogin('203.0.113.7', 'bia@exemplo.com'), base);
+        assert.notEqual(chaveTentativaLogin('203.0.113.8', 'ana@exemplo.com'), base);
+    });
+
+    test('não contém o e-mail nem o IP', () => {
+        const chave = chaveTentativaLogin('203.0.113.7', 'ana@exemplo.com');
+        assert.ok(!chave.includes('ana'));
+        assert.ok(!chave.includes('exemplo'));
+        assert.ok(!chave.includes('203.0.113.7'));
+    });
+
+    test('IP ausente não quebra e continua em hexadecimal', () => {
+        assert.match(chaveTentativaLogin(undefined, 'ana@exemplo.com'), /^[0-9a-f]{64}$/);
+    });
+});

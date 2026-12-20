@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 // Limite simples de tentativas de login (#160), em memória (a versão no banco está mais abaixo): depois de `maximo` falhas dentro de `janelaMs`,
 // a mesma chave (IP + e-mail) fica bloqueada até a janela da primeira falha vencer. Como as sessões, o
 // contador zera quando o servidor reinicia.
@@ -87,3 +89,7 @@ export const criarLimitadorTentativasBanco = (
         await banco.query('DELETE FROM tentativas_login WHERE chave = ?', [chave]);
     }
 });
+
+// Chave do limite de login: sha256 (hexadecimal, 64 caracteres) de "ip|e-mail". A tabela tentativas_login não
+// guarda IP nem e-mail em texto puro, nem de e-mails sem conta (LGPD, princípio VI). `emailLimpo` já vem em minúsculas.
+export const chaveTentativaLogin = (ip, emailLimpo) => createHash('sha256').update(`${ip}|${emailLimpo}`).digest('hex');
