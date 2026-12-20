@@ -8,6 +8,7 @@ import { createServer } from 'node:net';
 import { deflateSync } from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LIMITES_ALTOS } from './limites-altos.js';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 dotenv.config({ path: path.join(RAIZ, '.env'), quiet: true });
@@ -145,7 +146,8 @@ export function portaLivre() {
 export async function subirServidor({ porta, banco, env = {}, herdarSaida = false }) {
     const servidor = spawn(process.execPath, ['app.js'], {
         cwd: RAIZ,
-        env: { ...process.env, PORT: String(porta), DB_NAME: banco, ...env },
+        // Limites de pedidos altos: a preparação cria várias contas e bicos do mesmo IP.
+        env: { ...process.env, PORT: String(porta), DB_NAME: banco, ...LIMITES_ALTOS, ...env },
         stdio: herdarSaida ? 'inherit' : ['ignore', 'pipe', 'pipe']
     });
     let log = '';

@@ -4,6 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { gerarCpfDeUmNove } from '../support/gerarCpf.js';
+import { LIMITES_ALTOS } from '../../../scripts/lib/limites-altos.js';
 import { postar, formulario, sufixoUnico, SENHA } from '../support/cenario.js';
 
 const PORTA = 3101;
@@ -16,7 +17,7 @@ let servidor = null;
 
 const subirServidor = async () => {
     const processo = spawn(process.execPath, ['app.js'], {
-        env: { ...process.env, PORT: String(PORTA), NODE_ENV: 'development', CEP_FAKE: '1' },
+        env: { ...process.env, PORT: String(PORTA), NODE_ENV: 'development', CEP_FAKE: '1', ...LIMITES_ALTOS },
         stdio: 'ignore'
     });
     processo.once('exit', () => {
