@@ -170,3 +170,30 @@ describe('store de sessões no MariaDB', () => {
         assert.equal(await chamar(store, 'get', 'ruim'), null);
     });
 });
+
+describe('limpeza ao subir o servidor', () => {
+    test('limparAoIniciar apaga as sessões vencidas na hora', async () => {
+        const { store, banco, relogio } = criarStore();
+        await chamar(store, 'set', 'velha', { cookie: {} });
+        relogio.avancar(TTL_PADRAO_MS + 1);
+        await chamar(store, 'set', 'nova', { cookie: {} });
+
+        await store.limparAoIniciar();
+
+        assert.deepEqual([...banco.tabela.keys()], ['nova']);
+    });
+
+    test('se o banco falhar, só registra o erro e não derruba o processo', async () => {
+        const { store, banco } = criarStore();
+        banco.falhar = true;
+        const registrados = [];
+        const erroOriginal = console.error;
+        console.error = (...args) => registrados.push(args.join(' '));
+        try {
+            await assert.doesNotReject(store.limparAoIniciar());
+        } finally {
+            console.error = erroOriginal;
+        }
+        assert.equal(registrados.length, 1);
+    });
+});

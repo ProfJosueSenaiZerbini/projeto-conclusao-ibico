@@ -58,10 +58,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+const sessaoStore = new SessaoStoreMariadb(pool);
+sessaoStore.limparAoIniciar();
+
 // Fluxo de login/configuração de sessão. As sessões ficam no MariaDB (tabela sessoes), para sobreviver a reinícios.
 app.use(
     session({
-        store: new SessaoStoreMariadb(pool),
+        store: sessaoStore,
         secret: sessionSecret,
         resave: false,
         saveUninitialized: false,

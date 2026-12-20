@@ -18,11 +18,7 @@ export class SessaoStoreMariadb extends session.Store {
         this.agora = agora;
         this.ttlPadraoMs = ttlPadraoMs;
         if (intervaloLimpezaMs > 0) {
-            this.timerLimpeza = setInterval(() => {
-                this.limparVencidas().catch((erro) =>
-                    console.error('Erro ao limpar sessões vencidas:', erro?.code || 'erro inesperado')
-                );
-            }, intervaloLimpezaMs);
+            this.timerLimpeza = setInterval(() => this.limparAoIniciar(), intervaloLimpezaMs);
             // O timer não pode segurar o processo aberto.
             this.timerLimpeza.unref();
         }
@@ -80,6 +76,16 @@ export class SessaoStoreMariadb extends session.Store {
             .query('DELETE FROM sessoes WHERE sid = ?', [sid])
             .then(() => callback(null))
             .catch((erro) => callback(erro));
+    }
+
+    // Limpeza que não derruba o processo: se o banco falhar, só registra o erro. Usada pelo timer e, uma vez, quando
+    // o servidor sobe (app.js), para não esperar 1 h para apagar o que venceu enquanto ele estava parado.
+    async limparAoIniciar() {
+        try {
+            await this.limparVencidas();
+        } catch (erro) {
+            console.error('Erro ao limpar sessões vencidas:', erro?.code || 'erro inesperado');
+        }
     }
 
     async limparVencidas() {
