@@ -46,12 +46,12 @@ Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run
 
 ## Fatia 5 · US3: sessão e limite de login no banco, CPF fora da sessão (PR 5)
 
-- [ ] T016 Migração 006: tabelas `sessoes` e `tentativas_login` (+ `schema.sql`)
-- [ ] T017 Testes do store: get/set/destroy/touch/expiração, com o banco simulado
-- [ ] T018 `services/sessaoStoreMariadb.js` e troca no `app.js`; limpeza de vencidas a cada hora
-- [ ] T019 [P] Testes + versão assíncrona do `limiteTentativas.js` com a tabela; `authController` usa a nova versão
-- [ ] T020 [P] Testes + `services/cpf.js` (`mascararCpf`); tirar `cpf` de `session.usuario` (auth e perfil); perfis mostram mascarado e perdem o botão "mostrar"
-- [ ] T021 E2E: logar, reiniciar o servidor, continuar logado
+- [x] T016 Migração 006: tabelas `sessoes` e `tentativas_login` (+ `schema.sql`)
+- [x] T017 Testes do store: get/set/destroy/touch/expiração, com o banco simulado
+- [x] T018 `services/sessaoStoreMariadb.js` e troca no `app.js`; limpeza de vencidas a cada hora
+- [x] T019 [P] Testes + versão assíncrona do `limiteTentativas.js` com a tabela; `authController` usa a nova versão
+- [x] T020 [P] Testes + `services/cpf.js` (`mascararCpf`); tirar `cpf` de `session.usuario` (auth e perfil); perfis mostram mascarado e perdem o botão "mostrar"
+- [x] T021 E2E: logar, reiniciar o servidor, continuar logado
 
 ## Fatia 6 · US4: limite de pedidos (PR 6)
 

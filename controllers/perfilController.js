@@ -5,6 +5,7 @@ import { buscarReputacao } from './reputacao.js';
 import { renovarSessao, versaoDaSenha } from '../services/sessaoService.js';
 import { detectarTipoImagem, urlDaFoto } from '../services/fotoPerfil.js';
 import { definirAlerta } from '../middleware/sessaoMiddleware.js';
+import { mascararCpf } from '../services/cpf.js';
 
 const MESES = [
     'janeiro',
@@ -48,6 +49,9 @@ export const exibirPerfil = async (req, res) => {
         );
         const usuario = rows[0];
         if (!usuario) return res.redirect('/login');
+        // O CPF inteiro nunca vai para a tela: só a versão mascarada (FR-006).
+        usuario.cpfMascarado = mascararCpf(usuario.cpf);
+        delete usuario.cpf;
         const tipoPerfil = usuario.tipo_perfil?.trim().toLowerCase();
         if (tipoPerfil === 'trabalhador' || tipoPerfil === 'contratante') {
             const reputacao = await buscarReputacao(pool, usuario.id, tipoPerfil);

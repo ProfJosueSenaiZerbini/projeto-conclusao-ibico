@@ -20,6 +20,8 @@ import { paginaNaoEncontrada, tratarErro } from './middleware/erroMiddleware.js'
 import { iniciaisDoNome } from './services/iniciais.js';
 import { criarCabecalhosSeguranca } from './middleware/segurancaMiddleware.js';
 import { csrfMiddleware } from './middleware/csrfMiddleware.js';
+import pool from './config/database.js';
+import { SessaoStoreMariadb } from './services/sessaoStoreMariadb.js';
 dotenv.config();
 
 const sessionSecret = process.env.SESSION_SECRET;
@@ -56,9 +58,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Fluxo de login/configuração de sessão
+const sessaoStore = new SessaoStoreMariadb(pool);
+sessaoStore.limparAoIniciar();
+
+// Fluxo de login/configuração de sessão. As sessões ficam no MariaDB (tabela sessoes), para sobreviver a reinícios.
 app.use(
     session({
+        store: sessaoStore,
         secret: sessionSecret,
         resave: false,
         saveUninitialized: false,

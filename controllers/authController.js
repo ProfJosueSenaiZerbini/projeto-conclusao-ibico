@@ -2,7 +2,7 @@ import pool from '../config/database.js';
 import bcrypt from 'bcrypt';
 import { SQL_FINALIZADO_EM, contarBicosParaAvaliar, montarSeloAvaliacao } from './avaliacaoRegras.js';
 import { renovarSessao, versaoDaSenha } from '../services/sessaoService.js';
-import { criarLimitadorTentativas } from '../services/limiteTentativas.js';
+import { chaveTentativaLogin, criarLimitadorTentativasBanco } from '../services/limiteTentativas.js';
 import {
     normalizarCPF,
     validarConfirmacaoSenha,
@@ -137,7 +137,8 @@ export const MENSAGEM_LOGIN_BLOQUEADO = 'Muitas tentativas de login. Aguarde alg
 // levar o mesmo tempo que uma senha errada (senão o tempo também revelaria quais e-mails têm conta).
 const HASH_FALSO = bcrypt.hashSync('senha-que-nao-existe-em-nenhuma-conta', 10);
 
-const limitadorLogin = criarLimitadorTentativas();
+// O limite fica no banco (tabela tentativas_login): o bloqueio sobrevive a um reinício do servidor.
+const limitadorLogin = criarLimitadorTentativasBanco(pool);
 
 export const criarAutenticadorUsuario =
     (banco, hasher = bcrypt, limitador = limitadorLogin) =>
@@ -176,21 +177,21 @@ export const criarAutenticadorUsuario =
         }
 
         // Limite de tentativas por IP + e-mail (#160): bloqueia antes de consultar o banco.
-        const chaveTentativas = `${req.ip}|${emailLimpo}`;
-        if (limitador.bloqueado(chaveTentativas)) {
-            return mostrarErro(MENSAGEM_LOGIN_BLOQUEADO, 429);
-        }
-
+        const chaveTentativas = chaveTentativaLogin(req.ip, emailLimpo);
         try {
+            if (await limitador.bloqueado(chaveTentativas)) {
+                return mostrarErro(MENSAGEM_LOGIN_BLOQUEADO, 429);
+            }
+
             const usuarios = await banco.query(
-                'SELECT id, nome, email, cpf, senha, tipo_perfil, saldo_simulado FROM usuarios WHERE email = ?',
+                'SELECT id, nome, email, senha, tipo_perfil, saldo_simulado FROM usuarios WHERE email = ?',
                 [emailLimpo]
             );
 
             if (!usuarios || usuarios.length === 0) {
                 // Compara com o hash falso só para gastar o mesmo tempo de uma senha errada.
                 await hasher.compare(senha, HASH_FALSO);
-                limitador.registrarFalha(chaveTentativas);
+                await limitador.registrarFalha(chaveTentativas);
                 return mostrarErro(MENSAGEM_LOGIN_INVALIDO);
             }
 
@@ -204,13 +205,13 @@ export const criarAutenticadorUsuario =
             // Comparação da senha criptografada
             const senhaValida = await hasher.compare(senha, usuario.senha);
             if (!senhaValida) {
-                limitador.registrarFalha(chaveTentativas);
+                await limitador.registrarFalha(chaveTentativas);
                 return mostrarErro(MENSAGEM_LOGIN_INVALIDO);
             }
 
             // Senha certa: zera o contador de falhas. A mensagem de perfil trocado abaixo só aparece para quem
             // já sabe a senha, então não revela nada.
-            limitador.limpar(chaveTentativas);
+            await limitador.limpar(chaveTentativas);
 
             // Validação de tipo de perfil (se selecionado na tela de login)
             if (tipoPerfil && usuario.tipo_perfil.toLowerCase() !== tipoPerfil.toLowerCase()) {
@@ -228,7 +229,6 @@ export const criarAutenticadorUsuario =
                 id: usuario.id,
                 nome: usuario.nome,
                 email: usuario.email,
-                cpf: usuario.cpf,
                 tipo_perfil: usuario.tipo_perfil,
                 saldo_simulado: usuario.saldo_simulado
             };

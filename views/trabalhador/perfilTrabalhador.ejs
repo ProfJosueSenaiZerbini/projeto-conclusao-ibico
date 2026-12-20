@@ -121,11 +121,7 @@
                     <div class="pt-campo">
                         <label>CPF</label>
                         <div class="pt-campo-linha">
-                            <div class="pt-campo-valor pt-mono" id="ptCpfValor" data-cpf="<%= usuario.cpf %>"><%= usuario.cpf %></div>
-                            <button type="button" class="pt-btn-link" id="ptBtnCpf" aria-pressed="false">
-                                <i class="ph ph-eye" aria-hidden="true"></i>
-                                <span id="ptCpfTexto">Ocultar</span>
-                            </button>
+                            <div class="pt-campo-valor pt-mono" id="ptCpfValor"><%= usuario.cpfMascarado %></div>
                         </div>
                     </div>
 
@@ -192,7 +188,7 @@
                 </div>
                 <div class="pt-modal-grupo">
                     <label>CPF (não alterável)</label>
-                    <input type="text" value="<%= usuario.cpf %>" disabled class="pt-input-desabilitado">
+                    <input type="text" value="<%= usuario.cpfMascarado %>" disabled class="pt-input-desabilitado">
                 </div>
                 <div class="pt-modal-acoes">
                     <button type="button" class="pt-modal-cancelar" data-pt-fechar="ptModalEditar">Cancelar</button>

@@ -9,6 +9,9 @@ process.env.DB_PORT = '1';
 process.env.DB_NAME = 'banco_inexistente_testes_unitarios';
 
 const { criarAutenticadorUsuario } = await import('../../controllers/authController.js');
+// Estes testes usam o limitador em memória; o do banco (padrão do controller) tem testes próprios.
+const { criarLimitadorTentativas, MAXIMO_TENTATIVAS_LOGIN, JANELA_TENTATIVAS_LOGIN_MS, chaveTentativaLogin } =
+    await import('../../services/limiteTentativas.js');
 const { default: pool } = await import('../../config/database.js');
 
 after(async () => {
@@ -110,10 +113,11 @@ describe('login renova a sessão (#161)', () => {
         const res = criarRespostaLogin();
         const banco = { query: async () => [{ ...usuarioDoBanco }] };
 
-        await criarAutenticadorUsuario(banco, hasherFalso)(
-            { body: { email: 'ana@exemplo.com', senha: 'certa1' }, session: sessao, ip: '1.1.1.1' },
-            res
-        );
+        await criarAutenticadorUsuario(
+            banco,
+            hasherFalso,
+            criarLimitadorTentativas()
+        )({ body: { email: 'ana@exemplo.com', senha: 'certa1' }, session: sessao, ip: '1.1.1.1' }, res);
 
         assert.equal(res.destino, '/homeContratante');
         assert.equal(sessao.regeneracoes, 1);
@@ -124,15 +128,42 @@ describe('login renova a sessão (#161)', () => {
         assert.equal(sessao.usuario.senha, undefined, 'o hash da senha não vai para a sessão');
     });
 
+    test('o CPF não vai para a sessão nem é lido na consulta do login (LGPD, FR-006)', async () => {
+        const sessao = criarSessaoFalsa();
+        const res = criarRespostaLogin();
+        const consultas = [];
+        const banco = {
+            query: async (sql) => {
+                consultas.push(sql);
+                return [{ ...usuarioDoBanco }];
+            }
+        };
+
+        await criarAutenticadorUsuario(
+            banco,
+            hasherFalso,
+            criarLimitadorTentativas()
+        )({ body: { email: 'ana@exemplo.com', senha: 'certa1' }, session: sessao, ip: '1.1.1.9' }, res);
+
+        assert.equal(res.destino, '/homeContratante');
+        assert.equal(sessao.usuario.cpf, undefined);
+        assert.ok(!JSON.stringify(sessao).includes(usuarioDoBanco.cpf), 'o CPF não aparece em lugar nenhum da sessão');
+        assert.ok(
+            consultas.every((sql) => !/\bcpf\b/i.test(sql)),
+            'a consulta do login não seleciona cpf'
+        );
+    });
+
     test('senha errada não renova nem grava nada na sessão', async () => {
         const sessao = criarSessaoFalsa();
         const res = criarRespostaLogin();
         const banco = { query: async () => [{ ...usuarioDoBanco }] };
 
-        await criarAutenticadorUsuario(banco, hasherFalso)(
-            { body: { email: 'ana@exemplo.com', senha: 'errada1' }, session: sessao, ip: '1.1.1.2' },
-            res
-        );
+        await criarAutenticadorUsuario(
+            banco,
+            hasherFalso,
+            criarLimitadorTentativas()
+        )({ body: { email: 'ana@exemplo.com', senha: 'errada1' }, session: sessao, ip: '1.1.1.2' }, res);
 
         assert.equal(res.statusCode, 400);
         assert.equal(sessao.regeneracoes, 0);
@@ -146,10 +177,11 @@ describe('login renova a sessão (#161)', () => {
         const res = criarRespostaLogin();
         const banco = { query: async () => [{ ...usuarioDoBanco }] };
 
-        await criarAutenticadorUsuario(banco, hasherFalso)(
-            { body: { email: 'ana@exemplo.com', senha: 'certa1' }, session: sessao, ip: '1.1.1.3' },
-            res
-        );
+        await criarAutenticadorUsuario(
+            banco,
+            hasherFalso,
+            criarLimitadorTentativas()
+        )({ body: { email: 'ana@exemplo.com', senha: 'certa1' }, session: sessao, ip: '1.1.1.3' }, res);
         console.error = erro;
 
         assert.equal(res.statusCode, 500);
@@ -160,8 +192,6 @@ describe('login renova a sessão (#161)', () => {
 
 // ------------------------------------------------- mensagem única e limite de tentativas (#160)
 const { MENSAGEM_LOGIN_INVALIDO, MENSAGEM_LOGIN_BLOQUEADO } = await import('../../controllers/authController.js');
-const { criarLimitadorTentativas, MAXIMO_TENTATIVAS_LOGIN, JANELA_TENTATIVAS_LOGIN_MS } =
-    await import('../../services/limiteTentativas.js');
 
 // Relógio controlado pelo teste.
 const criarRelogio = () => {
@@ -348,5 +378,28 @@ describe('limite de tentativas de login (#160)', () => {
 
         const res = await tentarLogin({ banco, limitador, email: 'ana@exemplo.com', senha: 'certa1' });
         assert.equal(res.destino, '/homeContratante');
+    });
+});
+
+describe('chave do limite de login (LGPD)', () => {
+    test('o login entrega ao limitador a chave com hash, nunca o IP nem o e-mail', async () => {
+        const chaves = [];
+        const limitador = {
+            bloqueado: async (chave) => chaves.push(chave) && false,
+            registrarFalha: async (chave) => chaves.push(chave),
+            limpar: async (chave) => chaves.push(chave)
+        };
+
+        await tentarLogin({
+            banco: criarBancoLogin(),
+            limitador,
+            email: 'ana@exemplo.com',
+            senha: 'errada1',
+            ip: '203.0.113.7'
+        });
+
+        assert.ok(chaves.length >= 2);
+        for (const chave of chaves) assert.equal(chave, chaveTentativaLogin('203.0.113.7', 'ana@exemplo.com'));
+        assert.ok(!chaves.join('').includes('ana@exemplo.com'));
     });
 });
