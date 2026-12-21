@@ -553,6 +553,18 @@
   text-decoration: none;
 }
 
+/* Botão "Reenviar e-mail de confirmação" dentro do alerta (um <form> com um <button>). */
+.alerta-sistema__form {
+  margin: 0;
+}
+
+button.alerta-sistema__acao {
+  border: 0;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
 .alerta-sistema__acao:hover,
 .alerta-sistema__acao:focus-visible {
   background: var(--erro);

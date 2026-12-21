@@ -1202,3 +1202,78 @@ body:has(.contractor-sidebar.is-collapsed) {
     transition: none;
   }
 }
+
+/* ---------- faixa "confirme seu e-mail" (Partials/avisoEmail.ejs): no fluxo, logo abaixo do cabeçalho ---------- */
+.aviso-email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 12px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.aviso-email--contratante {
+  background: var(--contratante-verde-suave);
+  border-bottom-color: var(--contratante-verde-claro);
+  color: var(--contratante-musgo);
+}
+
+.aviso-email--trabalhador {
+  background: var(--trabalhador-creme);
+  border-bottom-color: var(--trabalhador-borda);
+  color: var(--trabalhador-grafite);
+}
+
+.aviso-email__texto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 0;
+}
+
+.aviso-email__icone {
+  flex-shrink: 0;
+  font-size: 18px;
+}
+
+.aviso-email__form {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+/* Botão com cara de link; o alvo do toque continua com 44 px de altura. */
+.aviso-email__botao {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.aviso-email--contratante .aviso-email__botao {
+  color: var(--contratante-verde);
+}
+
+.aviso-email--trabalhador .aviso-email__botao {
+  color: var(--trabalhador-vermelho);
+}
+
+.aviso-email__botao:hover {
+  text-decoration-thickness: 2px;
+}
+
+.aviso-email__botao:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

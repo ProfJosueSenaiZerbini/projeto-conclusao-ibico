@@ -30,6 +30,8 @@ A pasta [`migrations/`](../../migrations) tem scripts para bancos que já foram 
 - `003_endereco_bico.sql`: adiciona a `bicos` as colunas `cep`, `logradouro`, `numero`, `complemento`, `cidade` e `uf` (endereço do bico verificado pelo CEP). Execute uma única vez no `db_bico` (phpMyAdmin → SQL, ou MySQL Workbench). As colunas novas aceitam NULL: os bicos já publicados continuam válidos e exibem apenas o bairro.
 - `004_foto_perfil.sql`: cria a tabela `fotos_perfil` (foto de perfil de contratante e trabalhador). Execute uma única vez no `db_bico` (phpMyAdmin → SQL, ou MySQL Workbench). A tabela `usuarios` não muda; quem não tem foto aparece com as iniciais do nome.
 - `005_notificacoes.sql`: cria a tabela `notificacoes_leitura` (até onde cada trabalhador já leu as notificações). Execute uma única vez no `db_bico` (phpMyAdmin → SQL, ou MySQL Workbench). As notificações em si vêm de `historico_candidaturas`; sem linha nesta tabela, tudo conta como não lido.
+- `006_sessoes_tentativas_login.sql`: cria `sessoes` (sessões do Express no banco) e `tentativas_login` (limite de tentativas de login). Rode com `npm run migrar`.
+- `007_tokens_email_confirmado.sql`: cria `tokens_usuario` (links de e-mail de uso único; só o sha256 do token fica no banco) e adiciona `usuarios.email_confirmado_em`. As contas que já existem recebem `NOW()` e contam como confirmadas. Rode com `npm run migrar`.
 
 ## Tabelas
 
@@ -51,6 +53,7 @@ Todas as tabelas têm `id INT AUTO_INCREMENT` como chave primária, exceto `foto
 | tipo_perfil | VARCHAR(50) | obrigatório; `contratante` ou `trabalhador` |
 | saldo_simulado | DECIMAL(10,2) | obrigatório, padrão 0.00; CHECK `>= 0` |
 | criado_em | TIMESTAMP | padrão: data/hora atual |
+| email_confirmado_em | DATETIME | NULL até a pessoa confirmar o e-mail pelo link; sem confirmar, não publica bico nem se candidata. Contas anteriores à migração 007 ficam confirmadas |
 
 ### bicos
 
@@ -153,4 +156,4 @@ Efeito prático:
 
 - O `sql_mode` padrão do XAMPP não é estrito: um texto longo demais seria cortado e um valor de ENUM inválido seria gravado como texto vazio, ambos apenas com aviso. A aplicação valida os dados antes de gravar. Os CHECKs são aplicados mesmo sem modo estrito.
 - O contratante pode cancelar um bico `Aberto` ou `Em andamento` (`POST /bicos/:id/cancelar`). No segundo caso, a reserva volta ao saldo dele e é registrada como `ESTORNO` em `movimentacoes_carteira`. Bico finalizado não pode ser cancelado. Todos os valores permanecem simulados.
-- Para quem já tem um banco antigo: este script não migra dados existentes. As diferenças para o schema antigo são os CHECKs de `usuarios` e `bicos`, a coluna `bicos.criado_em`, o charset/motor explícitos e as mudanças das migrações `001` (`ESTORNO`), `002` (avaliação bidirecional), `003` (colunas de endereço em `bicos`), `004` (tabela `fotos_perfil`) e `005` (tabela `notificacoes_leitura`), descritas na seção [Migrações](#migrações).
+- Para quem já tem um banco antigo: este script não migra dados existentes. As diferenças para o schema antigo são os CHECKs de `usuarios` e `bicos`, a coluna `bicos.criado_em`, o charset/motor explícitos e as mudanças das migrações `001` (`ESTORNO`), `002` (avaliação bidirecional), `003` (colunas de endereço em `bicos`), `004` (tabela `fotos_perfil`), `005` (tabela `notificacoes_leitura`), `006` (sessões e tentativas de login) e `007` (`tokens_usuario` e `usuarios.email_confirmado_em`), descritas na seção [Migrações](#migrações).

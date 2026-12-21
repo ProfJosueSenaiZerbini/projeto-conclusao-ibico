@@ -117,15 +117,29 @@ Cada integrante deve gerar sua própria chave e manter o arquivo `.env` privado.
 
 O servidor barra pedidos repetidos do mesmo IP com a mensagem "Muitas tentativas. Tente de novo em alguns minutos." (erro 429, e nada é gravado). Os valores padrão servem para o uso normal e podem ser ajustados no `.env` com `LIMITE_<NOME>_MAX` (pedidos) e `LIMITE_<NOME>_JANELA_MIN` (minutos). Os contadores ficam em memória: reiniciar o servidor zera.
 
-| Nome                  | O que limita                                                                         | Padrão              |
-| --------------------- | ------------------------------------------------------------------------------------ | ------------------- |
-| `CADASTRO`            | criar conta                                                                          | 5 por hora          |
-| `PUBLICACAO`          | publicar bico                                                                        | 10 por hora         |
-| `CHAT`                | enviar mensagem no chat                                                              | 30 por minuto       |
-| `CEP`                 | consultar CEP                                                                        | 30 por minuto       |
-| `REENVIO` e `ESQUECI` | reenviar a confirmação de e-mail e "esqueci minha senha" (telas das próximas fatias) | 3 a cada 15 minutos |
+| Nome                  | O que limita                                                                      | Padrão              |
+| --------------------- | --------------------------------------------------------------------------------- | ------------------- |
+| `CADASTRO`            | criar conta                                                                       | 5 por hora          |
+| `PUBLICACAO`          | publicar bico                                                                     | 10 por hora         |
+| `CHAT`                | enviar mensagem no chat                                                           | 30 por minuto       |
+| `CEP`                 | consultar CEP                                                                     | 30 por minuto       |
+| `REENVIO` e `ESQUECI` | reenviar a confirmação de e-mail e "esqueci minha senha" (esta, na próxima fatia) | 3 a cada 15 minutos |
 
 > ⚠️ **Demonstração com várias pessoas:** na mesma rede (sala do SENAI, apresentação) todo mundo sai pelo **mesmo IP**, e o padrão de 5 cadastros por hora barra a turma no 6º cadastro. Antes de demonstrar, aumente o limite no `.env` (por exemplo `LIMITE_CADASTRO_MAX=100`) e reinicie o servidor.
+
+#### Confirmação de e-mail (importante para uso local)
+
+Quem se cadastra recebe um e-mail com um link (vale 24 horas) e **só publica bicos e se candidata depois de confirmar**. Contas que já existiam antes dessa regra contam como confirmadas.
+
+Quem roda o iBico no próprio PC normalmente **não tem SMTP configurado**. Sem SMTP e sem `EMAIL_FAKE=1`, o cadastro termina mas o e-mail não sai: a conta nova fica sem poder publicar ou se candidatar. Para uso local, coloque no `.env`:
+
+```env
+EMAIL_FAKE=1
+```
+
+Reinicie o servidor, cadastre a conta e abra **http://localhost:3000/_teste/emails** (use `?para=seu@email.com` para filtrar): o link de confirmação está no texto do e-mail mais recente. Abra o link e pronto. Nada sai da máquina, e a rota só existe com `EMAIL_FAKE=1` e `NODE_ENV` diferente de `production`.
+
+Para enviar e-mails de verdade, preencha `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM` (qualquer provedor; o `.env.example` cita o Brevo, que tem plano gratuito) e, se o iBico não roda em `http://localhost:3000`, `APP_URL`. Quem já usa um banco antigo precisa rodar `npm run migrar` (migração 007).
 
 ### 5. ▶️ Inicie o projeto
 
@@ -173,14 +187,14 @@ npm run demo:offline    # igual, mas com o provedor falso de CEP (plano B sem in
 
 O projeto usa **Prettier** (formatação), **ESLint** (JavaScript) e **Stylelint** (CSS), todos instalados como dependências de desenvolvimento pelo `npm install`.
 
-| Comando                | O que faz                                                                                                               |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `npm run format`       | Formata o projeto com o Prettier (grava as mudanças).                                                                   |
-| `npm run format:check` | Só confere a formatação, sem alterar nada (usado no GitHub Actions).                                                    |
-| `npm run lint`         | Analisa o JavaScript com o ESLint.                                                                                      |
-| `npm run lint:css`     | Analisa o CSS de `public/css` com o Stylelint.                                                                          |
-| `npm run test:unit`    | Testes unitários.                                                                                                       |
-| `npm test`             | Testes E2E (Playwright). O próprio Playwright sobe o servidor com `CEP_FAKE=1`, então a porta 3000 precisa estar livre. |
+| Comando                | O que faz                                                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run format`       | Formata o projeto com o Prettier (grava as mudanças).                                                                                    |
+| `npm run format:check` | Só confere a formatação, sem alterar nada (usado no GitHub Actions).                                                                     |
+| `npm run lint`         | Analisa o JavaScript com o ESLint.                                                                                                       |
+| `npm run lint:css`     | Analisa o CSS de `public/css` com o Stylelint.                                                                                           |
+| `npm run test:unit`    | Testes unitários.                                                                                                                        |
+| `npm test`             | Testes E2E (Playwright). O próprio Playwright sobe o servidor com `CEP_FAKE=1` e `EMAIL_FAKE=1`, então a porta 3000 precisa estar livre. |
 
 **Regras principais**
 

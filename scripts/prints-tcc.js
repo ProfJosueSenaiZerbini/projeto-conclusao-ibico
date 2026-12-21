@@ -26,6 +26,7 @@ import {
     subirServidor
 } from './lib/demo-comum.js';
 import { postar } from './lib/postar.js';
+import { confirmarEmailPeloTeste } from './lib/confirmar-email.js';
 
 const BANCO = 'db_bico_prints';
 const PORTA = 3100;
@@ -323,6 +324,7 @@ async function main() {
                 })
             );
             await esperar(r, 302, `cadastro de ${chave}`);
+            await confirmarEmailPeloTeste(ctx[chave].request, BASE, u.email);
             await entrar(chave);
             const [linha] = await banco.query('SELECT id FROM usuarios WHERE email = ?', [u.email]);
             ids.usuarios[chave] = Number(linha.id);

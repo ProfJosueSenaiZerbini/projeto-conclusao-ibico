@@ -64,7 +64,10 @@ const publicar = async (corpo) => {
         }
     };
     const buscarCep = async () => ({ ...ENDERECO });
-    await criarCadastradorBico(banco, buscarCep, () => AGORA)({ body: corpo, session: { usuario: { id: 1 } } }, res);
+    await criarCadastradorBico(banco, buscarCep, () => AGORA, { conferirEmail: async () => true })(
+        { body: corpo, session: { usuario: { id: 1 } } },
+        res
+    );
     return { res, insercoes };
 };
 

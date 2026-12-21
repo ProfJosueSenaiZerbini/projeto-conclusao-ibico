@@ -4,7 +4,7 @@
 // Cada limite tem um nome e se ajusta no .env: LIMITE_<NOME>_MAX (pedidos) e LIMITE_<NOME>_JANELA_MIN (minutos).
 // Valor vazio ou inválido volta ao padrão da spec. Passou do limite: 429 e a rota nem roda (nada é gravado).
 import 'dotenv/config';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 export const MENSAGEM_LIMITE = 'Muitas tentativas. Tente de novo em alguns minutos.';
 

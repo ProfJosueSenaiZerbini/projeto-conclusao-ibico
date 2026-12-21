@@ -26,6 +26,12 @@
       <i class="ph-fill ph-warning-circle alerta-sistema__icone" aria-hidden="true"></i>
       <span id="alerta-sistema-mensagem"><%= alerta.mensagem %></span>
     </p>
+    <% if (alerta.reenviar) { %>
+      <form action="/reenviar-confirmacao" method="POST" class="alerta-sistema__form">
+        <%- include('csrfCampo') %>
+        <button type="submit" class="alerta-sistema__acao" id="alerta-sistema-reenviar">Reenviar e-mail de confirmação</button>
+      </form>
+    <% } %>
     <% if (alerta.acao && alerta.acao.href) { %>
       <a class="alerta-sistema__acao" id="alerta-sistema-acao" href="<%= alerta.acao.href %>"><%= alerta.acao.rotulo %></a>
     <% } %>

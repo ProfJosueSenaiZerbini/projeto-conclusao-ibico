@@ -13,6 +13,7 @@
 //
 // Nenhum código da aplicação é alterado. Todos os dados (nomes, CPFs, e-mails, valores) são fictícios.
 import { request } from '@playwright/test';
+import { confirmarEmailPeloTeste } from './lib/confirmar-email.js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import path from 'node:path';
@@ -748,6 +749,8 @@ async function main() {
                 })
             );
             esperar(r, 302, `cadastro de ${chave}`);
+            // Conta da demo já nasce com o e-mail confirmado (o link vem de /_teste/emails, EMAIL_FAKE=1).
+            await confirmarEmailPeloTeste(ctx[chave], base, u.email);
             await entrar(chave);
             const [linha] = await banco.query('SELECT id FROM usuarios WHERE email = ?', [u.email]);
             ids.usuarios[chave] = Number(linha.id);

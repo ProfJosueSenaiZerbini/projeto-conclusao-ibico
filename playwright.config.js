@@ -35,6 +35,8 @@ export default defineConfig({
             PORT: '3000',
             NODE_ENV: 'development',
             CEP_FAKE: '1',
+            // E-mails em memória (nada sai da máquina); os testes leem o link de confirmação em /_teste/emails.
+            EMAIL_FAKE: '1',
             // A suíte cria dezenas de contas e bicos do mesmo IP: sem isso o limite de pedidos barraria os testes.
             ...LIMITES_ALTOS
         }
