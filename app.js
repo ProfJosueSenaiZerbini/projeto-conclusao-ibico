@@ -138,6 +138,8 @@ app.listen(PORT, () => {
         console.warn('⚠️  CEP_FAKE=1: os CEPs são consultados num provedor falso em memória (modo de teste).');
     }
     if (modoEmailFalso()) {
-        console.warn('⚠️  EMAIL_FAKE=1: os e-mails não saem da máquina; os links ficam em /_teste/emails (modo de teste).');
+        console.warn(
+            '⚠️  EMAIL_FAKE=1: os e-mails não saem da máquina; os links ficam em /_teste/emails (modo de teste).'
+        );
     }
 });
