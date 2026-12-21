@@ -1,9 +1,12 @@
 <%
-  // Aviso flutuante "confirme seu e-mail" (spec 001, US5a). Só aparece para quem ainda não confirmou
-  // (res.locals.emailPendente, definido em middleware/sessaoMiddleware.js). O botão pede um novo link por e-mail.
+  // Faixa "confirme seu e-mail" (spec 001, US5a), no fluxo da página: logo abaixo do cabeçalho, sem cobrir nada.
+  // Só aparece para quem ainda não confirmou (res.locals.emailPendente, em middleware/sessaoMiddleware.js).
+  // Parâmetro `area` ('contratante' | 'trabalhador'): escolhe as cores da paleta. Sem ele, vale o perfil logado.
+  const perfilDoUsuario = typeof usuario !== 'undefined' && usuario ? String(usuario.tipo_perfil || '').trim().toLowerCase() : '';
+  const areaAviso = (typeof area !== 'undefined' && area) ? area : (perfilDoUsuario === 'trabalhador' ? 'trabalhador' : 'contratante');
 %>
 <% if (typeof emailPendente !== 'undefined' && emailPendente) { %>
-  <aside class="aviso-email" id="aviso-email" role="status" aria-label="Confirmação de e-mail pendente">
+  <aside class="aviso-email aviso-email--<%= areaAviso === 'trabalhador' ? 'trabalhador' : 'contratante' %>" id="aviso-email" role="status" aria-label="Confirmação de e-mail pendente">
     <p class="aviso-email__texto">
       <i class="ph-fill ph-envelope-simple aviso-email__icone" aria-hidden="true"></i>
       <span>Confirme seu e-mail para publicar bicos e se candidatar. Enviamos um link para a sua caixa de entrada.</span>

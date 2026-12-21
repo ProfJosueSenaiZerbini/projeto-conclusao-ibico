@@ -227,6 +227,24 @@ describe('telas com o botão "reenviar"', () => {
         assert.ok(!html.includes('reenviar-confirmacao'));
     });
 
+    test('a faixa de aviso tem uma variante por área e o botão é um form POST com CSRF', async () => {
+        for (const area of ['contratante', 'trabalhador']) {
+            const html = await renderizar('Partials/avisoEmail.ejs', { emailPendente: true, area });
+            assert.match(html, new RegExp(`class="aviso-email aviso-email--${area}"`));
+            assert.match(html, /action="\/reenviar-confirmacao"/);
+            assert.match(html, /method="POST"/i);
+            assert.match(html, /name="_csrf" value="token-de-teste"/);
+            assert.match(html, /Reenviar e-mail de confirmação/);
+        }
+    });
+
+    test('a faixa de aviso não aparece para quem já confirmou (nem sem a variável)', async () => {
+        for (const dados of [{ emailPendente: false, area: 'contratante' }, { area: 'trabalhador' }]) {
+            const html = await renderizar('Partials/avisoEmail.ejs', dados);
+            assert.ok(!html.includes('aviso-email'), JSON.stringify(dados));
+        }
+    });
+
     test('a página do bloqueio mostra a mensagem e o botão', async () => {
         const html = await renderizar('confirmarEmail.ejs', {
             estado: 'bloqueado',
