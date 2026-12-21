@@ -14,7 +14,9 @@ import cepRoutes from './routes/cepRoutes.js';
 import notificacaoRoutes from './routes/notificacaoRoutes.js';
 import conversaRoutes from './routes/conversaRoutes.js';
 import paginasRoutes from './routes/paginasRoutes.js';
+import testeRoutes from './routes/testeRoutes.js';
 import { modoCepFalso } from './services/cepService.js';
+import { modoEmailFalso } from './services/email.js';
 import { carregarDadosDaSessao } from './middleware/sessaoMiddleware.js';
 import { paginaNaoEncontrada, tratarErro } from './middleware/erroMiddleware.js';
 import { iniciaisDoNome } from './services/iniciais.js';
@@ -100,6 +102,8 @@ app.use('/api/cep', cepRoutes);
 app.use('/notificacoes', notificacaoRoutes);
 app.use('/conversas', conversaRoutes);
 app.use('/', paginasRoutes);
+// Só com EMAIL_FAKE=1 fora de produção (a rota confere a cada pedido); nos outros casos cai no 404.
+app.use('/', testeRoutes);
 
 // Página inicial do iBico
 app.get('/', (req, res) => {
@@ -132,5 +136,8 @@ app.listen(PORT, () => {
     }
     if (modoCepFalso()) {
         console.warn('⚠️  CEP_FAKE=1: os CEPs são consultados num provedor falso em memória (modo de teste).');
+    }
+    if (modoEmailFalso()) {
+        console.warn('⚠️  EMAIL_FAKE=1: os e-mails não saem da máquina; os links ficam em /_teste/emails (modo de teste).');
     }
 });
