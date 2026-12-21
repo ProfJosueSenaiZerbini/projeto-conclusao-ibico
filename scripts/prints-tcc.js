@@ -26,6 +26,7 @@ import {
     subirServidor
 } from './lib/demo-comum.js';
 import { postar } from './lib/postar.js';
+import { confirmarEmailPeloTeste } from './lib/confirmar-email.js';
 
 const BANCO = 'db_bico_prints';
 const PORTA = 3100;
