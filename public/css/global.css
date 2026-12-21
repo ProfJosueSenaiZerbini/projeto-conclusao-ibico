@@ -1202,3 +1202,64 @@ body:has(.contractor-sidebar.is-collapsed) {
     transition: none;
   }
 }
+
+/* ---------- aviso "confirme seu e-mail" (Partials/avisoEmail.ejs), flutuante no rodapé da tela ---------- */
+.aviso-email {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 900;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border: 1px solid var(--aviso-borda);
+  border-left: 5px solid var(--aviso);
+  border-radius: 12px;
+  background: var(--aviso-fundo);
+  color: var(--aviso-escuro);
+  box-shadow: 0 8px 24px var(--sombra-cor-media);
+}
+
+.aviso-email__texto {
+  display: flex;
+  flex: 1 1 280px;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.aviso-email__icone {
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 20px;
+}
+
+.aviso-email__form {
+  margin: 0;
+}
+
+.aviso-email__botao {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--aviso);
+  color: var(--cor-branco);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aviso-email__botao:hover,
+.aviso-email__botao:focus-visible {
+  background: var(--aviso-escuro);
+}

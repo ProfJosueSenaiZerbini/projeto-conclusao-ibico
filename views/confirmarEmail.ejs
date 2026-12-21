@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <%- include('Partials/cabecaInstitucional', { titulo: 'Confirmação de e-mail' }) %>
+<%- include('Partials/csrfMeta') %>
+</head>
+
+<%
+  // Resultado de abrir o link do e-mail (/confirmar-email) ou de pedir um novo (/reenviar-confirmacao).
+  const textos = {
+    confirmado: { titulo: 'E-mail confirmado!', texto: 'Pronto! Agora você já pode publicar bicos e se candidatar.', ave: 'tie' },
+    ja_confirmado: { titulo: 'E-mail já confirmado', texto: 'Este e-mail já foi confirmado. Não precisa fazer mais nada.', ave: 'tie' },
+    reenviado: { titulo: 'Enviamos um novo link', texto: 'Olhe sua caixa de entrada (e o spam). O link anterior deixou de valer e o novo vale por 24 horas.', ave: 'tie' },
+    vencido: { titulo: 'Este link venceu', texto: 'O link de confirmação vale por 24 horas. Entre na sua conta e use o botão "Reenviar e-mail de confirmação" para receber outro.', ave: 'araponga' },
+    invalido: { titulo: 'Link inválido', texto: 'Este link não existe ou foi trocado por um mais novo. Entre na sua conta e use o botão "Reenviar e-mail de confirmação" para receber outro.', ave: 'araponga' },
+    envio_falhou: { titulo: 'Não conseguimos enviar o e-mail agora', texto: 'Tente reenviar em alguns minutos.', ave: 'araponga' },
+    erro: { titulo: 'Não conseguimos confirmar agora', texto: 'Tente abrir o link de novo em alguns minutos.', ave: 'araponga' }
+  };
+  const resultado = textos[estado] || textos.erro;
+  const noInicio = voltar === '/login';
+  const destino = noInicio && typeof usuario !== 'undefined' && usuario ? '/' : voltar;
+  const rotulo = !noInicio ? 'Voltar' : (typeof usuario !== 'undefined' && usuario ? 'Ir para o início' : 'Entrar');
+%>
+
+<body class="institucional">
+  <%- include('Partials/topoInstitucional') %>
+
+  <main class="institucional-conteudo">
+    <section class="institucional-cartao nao-encontrada">
+      <%- include('Partials/mascote', { ave: resultado.ave, tamanho: 150 }) %>
+      <h1 class="institucional-titulo"><%= resultado.titulo %></h1>
+      <p class="nao-encontrada__texto" role="status"><%= resultado.texto %></p>
+      <a class="institucional-botao" href="<%= destino %>" id="confirmar-email-voltar">
+        <i class="ph ph-arrow-left" aria-hidden="true"></i> <%= rotulo %>
+      </a>
+    </section>
+  </main>
+
+  <%- include('Partials/footer') %>
+</body>
+
+</html>

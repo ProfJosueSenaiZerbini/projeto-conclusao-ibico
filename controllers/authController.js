@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import { SQL_FINALIZADO_EM, contarBicosParaAvaliar, montarSeloAvaliacao } from './avaliacaoRegras.js';
 import { renovarSessao, versaoDaSenha } from '../services/sessaoService.js';
 import { chaveTentativaLogin, criarLimitadorTentativasBanco } from '../services/limiteTentativas.js';
+import { enviarConfirmacaoDeEmail } from '../services/confirmacaoEmail.js';
 import {
     normalizarCPF,
     validarConfirmacaoSenha,
@@ -13,7 +14,7 @@ import {
 } from '../validations/usuarioValidation.js';
 
 export const criarCadastradorUsuario =
-    (banco, hasher = bcrypt) =>
+    (banco, hasher = bcrypt, servicosEmail = {}) =>
     async (req, res) => {
         const body = req.body || {};
 
@@ -110,11 +111,23 @@ export const criarCadastradorUsuario =
             const salt = await hasher.genSalt(10);
             const senhaCriptografada = await hasher.hash(body.senha, salt);
 
-            await banco.query(
+            const insercao = await banco.query(
                 `INSERT INTO usuarios (nome, email, cpf, idade, senha, tipo_perfil)
              VALUES (?, ?, ?, ?, ?, ?)`,
                 [nome, email, cpf, Number(idadeInformada), senhaCriptografada, tipoPerfil]
             );
+
+            // E-mail de confirmação (token de 24 h). Falha de token ou de envio NUNCA impede o cadastro: a pessoa
+            // entra, vê o aviso e usa o botão "reenviar". Só o código vai para o log (a mensagem pode ter o link).
+            try {
+                await enviarConfirmacaoDeEmail(
+                    banco,
+                    { usuarioId: Number(insercao?.insertId), nome, email },
+                    servicosEmail
+                );
+            } catch (erroEmail) {
+                console.error('Não foi possível enviar o e-mail de confirmação:', erroEmail?.code || 'erro inesperado');
+            }
 
             return res.redirect('/login');
         } catch (erro) {

@@ -29,6 +29,7 @@ const encerrarSessao = async (req, res) => {
 export const criarCarregadorDadosDaSessao = (banco) => async (req, res, next) => {
     res.locals.alerta = null;
     res.locals.fotoPerfilUrl = null;
+    res.locals.emailPendente = false;
 
     // Só uma página (GET) consome o alerta: não conta JSON/polling do chat nem arquivos como /favicon.ico.
     const pedePaginaHtml =
@@ -47,7 +48,7 @@ export const criarCarregadorDadosDaSessao = (banco) => async (req, res, next) =>
     try {
         // Na mesma consulta: o saldo, a versão da senha (#162) e a data da foto de perfil (barra lateral).
         const linhas = await banco.query(
-            `SELECT u.saldo_simulado, u.senha, f.atualizado_em AS foto_atualizada_em
+            `SELECT u.saldo_simulado, u.senha, u.email_confirmado_em, f.atualizado_em AS foto_atualizada_em
              FROM usuarios u
              LEFT JOIN fotos_perfil f ON f.usuario_id = u.id
              WHERE u.id = ?`,
@@ -62,6 +63,8 @@ export const criarCarregadorDadosDaSessao = (banco) => async (req, res, next) =>
         const saldo = Number(linhas[0].saldo_simulado);
         if (Number(usuario.saldo_simulado) !== saldo) usuario.saldo_simulado = saldo;
         res.locals.saldoAtual = saldo;
+        // Aviso "confirme seu e-mail": só para quem ainda não confirmou (NULL). Sem a coluna, não incomoda.
+        res.locals.emailPendente = linhas[0].email_confirmado_em === null;
         res.locals.fotoPerfilUrl = urlDaFoto(usuario.id, linhas[0].foto_atualizada_em);
     } catch (erro) {
         // Sem o saldo novo a página ainda funciona com o valor da sessão (como antes; a conferência da senha

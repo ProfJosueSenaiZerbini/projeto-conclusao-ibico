@@ -1,0 +1,16 @@
+<%
+  // Aviso flutuante "confirme seu e-mail" (spec 001, US5a). Só aparece para quem ainda não confirmou
+  // (res.locals.emailPendente, definido em middleware/sessaoMiddleware.js). O botão pede um novo link por e-mail.
+%>
+<% if (typeof emailPendente !== 'undefined' && emailPendente) { %>
+  <aside class="aviso-email" id="aviso-email" role="status" aria-label="Confirmação de e-mail pendente">
+    <p class="aviso-email__texto">
+      <i class="ph-fill ph-envelope-simple aviso-email__icone" aria-hidden="true"></i>
+      <span>Confirme seu e-mail para publicar bicos e se candidatar. Enviamos um link para a sua caixa de entrada.</span>
+    </p>
+    <form action="/reenviar-confirmacao" method="POST" class="aviso-email__form">
+      <%- include('csrfCampo') %>
+      <button type="submit" class="aviso-email__botao">Reenviar e-mail de confirmação</button>
+    </form>
+  </aside>
+<% } %>
