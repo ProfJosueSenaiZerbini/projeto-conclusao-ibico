@@ -5,8 +5,9 @@ import mariadb from 'mariadb';
 import { expect } from '@playwright/test';
 import { gerarCpfDeUmNove } from './gerarCpf.js';
 import { postar } from '../../../scripts/lib/postar.js';
+import { confirmarEmailPeloTeste } from '../../../scripts/lib/confirmar-email.js';
 
-export { postar };
+export { postar, confirmarEmailPeloTeste };
 
 export const BASE = 'http://localhost:3000';
 export const SENHA = '123456';
@@ -24,8 +25,9 @@ export const dataFutura = (dias = 7) => {
     return data.toISOString().split('T')[0];
 };
 
-// Cria uma conta nova e entra com ela. Devolve { ctx, email, nome }.
-export const criarConta = async (browser, tipoPerfil, rotulo = tipoPerfil) => {
+// Cria uma conta nova, confirma o e-mail (pelo /_teste/emails, o servidor dos testes roda com EMAIL_FAKE=1) e entra com
+// ela. Devolve { ctx, email, nome }. `confirmar: false` deixa a conta sem confirmar (testes do bloqueio e do aviso).
+export const criarConta = async (browser, tipoPerfil, rotulo = tipoPerfil, { confirmar = true } = {}) => {
     const ctx = await browser.newContext();
     const email = `${rotulo}_${sufixoUnico()}@gmail.com`.toLowerCase(); // a aplicação grava o e-mail em minúsculas
     const nome = `${rotulo} Roteiro ${sufixoUnico()}`.slice(0, 60);
@@ -46,6 +48,7 @@ export const criarConta = async (browser, tipoPerfil, rotulo = tipoPerfil) => {
         })
     );
     expect(cadastro.status(), `cadastro de ${rotulo}`).toBe(302);
+    if (confirmar) await confirmarEmailPeloTeste(ctx.request, BASE, email);
 
     const login = await postar(ctx.request, `${BASE}/login`, formulario({ email, senha: SENHA, tipoPerfil }));
     expect(login.status(), `login de ${rotulo}`).toBe(302);

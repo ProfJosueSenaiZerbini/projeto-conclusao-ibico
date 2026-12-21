@@ -146,8 +146,9 @@ export function portaLivre() {
 export async function subirServidor({ porta, banco, env = {}, herdarSaida = false }) {
     const servidor = spawn(process.execPath, ['app.js'], {
         cwd: RAIZ,
-        // Limites de pedidos altos: a preparação cria várias contas e bicos do mesmo IP.
-        env: { ...process.env, PORT: String(porta), DB_NAME: banco, ...LIMITES_ALTOS, ...env },
+        // Limites de pedidos altos: a preparação cria várias contas e bicos do mesmo IP. EMAIL_FAKE=1: os e-mails de
+        // confirmação ficam em memória e a preparação os lê em /_teste/emails (sem SMTP, sem internet).
+        env: { ...process.env, PORT: String(porta), DB_NAME: banco, EMAIL_FAKE: '1', ...LIMITES_ALTOS, ...env },
         stdio: herdarSaida ? 'inherit' : ['ignore', 'pipe', 'pipe']
     });
     let log = '';

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { gerarCpfDeUmNove } from '../support/gerarCpf.js';
+import { confirmarEmailPeloTeste } from '../support/cenario.js';
 
 test.describe('Fluxo Completo E2E - Área do Contratante (iBico)', () => {
     // Conta fictícia criada pelo próprio teste (o banco pode estar vazio).
@@ -22,6 +23,8 @@ test.describe('Fluxo Completo E2E - Área do Contratante (iBico)', () => {
         await page.locator('#idade').check();
         await page.locator('#btnSubmit').click();
         await page.waitForURL('http://localhost:3000/login');
+        // O servidor dos testes roda com EMAIL_FAKE=1: o link do e-mail é lido em /_teste/emails.
+        await confirmarEmailPeloTeste(page.request, 'http://localhost:3000', contratante.email);
         await page.close();
     });
 

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { gerarCpfDeUmNove } from '../support/gerarCpf.js';
-import { enderecoBico, postar } from '../support/cenario.js';
+import { confirmarEmailPeloTeste, enderecoBico, postar } from '../support/cenario.js';
 
 // Cancelamento de bico pelo contratante (POST /bicos/:id/cancelar).
 // Os dados são montados pelas rotas reais da aplicação, com contas fictícias novas a cada execução.
@@ -42,6 +42,7 @@ test.describe('Cancelamento de bico pelo contratante', () => {
             })
         );
         expect(cadastro.status(), `cadastro de ${chave}`).toBe(302);
+        await confirmarEmailPeloTeste(ctx.request, BASE, email);
 
         const login = await postar(ctx.request, `${BASE}/login`, formulario({ email, senha: SENHA, tipoPerfil }));
         expect(login.status(), `login de ${chave}`).toBe(302);

@@ -323,6 +323,7 @@ async function main() {
                 })
             );
             await esperar(r, 302, `cadastro de ${chave}`);
+            await confirmarEmailPeloTeste(ctx[chave].request, BASE, u.email);
             await entrar(chave);
             const [linha] = await banco.query('SELECT id FROM usuarios WHERE email = ?', [u.email]);
             ids.usuarios[chave] = Number(linha.id);
