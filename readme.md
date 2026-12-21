@@ -113,6 +113,20 @@ Cada integrante deve gerar sua própria chave e manter o arquivo `.env` privado.
 
 > ⚠️ **Importante:** não compartilhe o arquivo `.env` nem envie credenciais ou chaves secretas para o GitHub.
 
+#### Limite de pedidos por IP (opcional)
+
+O servidor barra pedidos repetidos do mesmo IP com a mensagem "Muitas tentativas. Tente de novo em alguns minutos." (erro 429, e nada é gravado). Os valores padrão servem para o uso normal e podem ser ajustados no `.env` com `LIMITE_<NOME>_MAX` (pedidos) e `LIMITE_<NOME>_JANELA_MIN` (minutos). Os contadores ficam em memória: reiniciar o servidor zera.
+
+| Nome                  | O que limita                                                                         | Padrão              |
+| --------------------- | ------------------------------------------------------------------------------------ | ------------------- |
+| `CADASTRO`            | criar conta                                                                          | 5 por hora          |
+| `PUBLICACAO`          | publicar bico                                                                        | 10 por hora         |
+| `CHAT`                | enviar mensagem no chat                                                              | 30 por minuto       |
+| `CEP`                 | consultar CEP                                                                        | 30 por minuto       |
+| `REENVIO` e `ESQUECI` | reenviar a confirmação de e-mail e "esqueci minha senha" (telas das próximas fatias) | 3 a cada 15 minutos |
+
+> ⚠️ **Demonstração com várias pessoas:** na mesma rede (sala do SENAI, apresentação) todo mundo sai pelo **mesmo IP**, e o padrão de 5 cadastros por hora barra a turma no 6º cadastro. Antes de demonstrar, aumente o limite no `.env` (por exemplo `LIMITE_CADASTRO_MAX=100`) e reinicie o servidor.
+
 ### 5. ▶️ Inicie o projeto
 
 Para iniciar o servidor:

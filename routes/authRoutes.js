@@ -7,6 +7,7 @@ import {
     exibirHistoricoTrabalhador
 } from '../controllers/authController.js';
 import { requireAuth, requireRole } from '../middleware/authMiddleware.js';
+import { limitarCadastro } from '../middleware/limitesMiddleware.js';
 import { contarBicosParaAvaliar } from '../controllers/avaliacaoRegras.js';
 
 const router = express.Router();
@@ -65,7 +66,7 @@ router.get('/historicoTrabalhador', requireAuth, requireRole('trabalhador'), exi
 
 // O painel do contratante so pode ser acessado pelo perfil correspondente.
 router.get('/homeContratante', requireAuth, requireRole('contratante'), homeContratante);
-router.post('/cadastrar', cadastrarUsuario);
+router.post('/cadastrar', limitarCadastro, cadastrarUsuario);
 router.post('/login', logarUsuario);
 // Encerra a sessao atual antes de devolver o usuario para o login.
 router.post('/logout', (req, res) => {

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { LIMITES_ALTOS } from './scripts/lib/limites-altos.js';
 
 export default defineConfig({
     testDir: './tests/e2e',
@@ -33,7 +34,9 @@ export default defineConfig({
         env: {
             PORT: '3000',
             NODE_ENV: 'development',
-            CEP_FAKE: '1'
+            CEP_FAKE: '1',
+            // A suíte cria dezenas de contas e bicos do mesmo IP: sem isso o limite de pedidos barraria os testes.
+            ...LIMITES_ALTOS
         }
     },
 

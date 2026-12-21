@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <%- include('Partials/cabecaInstitucional', { titulo: 'Muitas tentativas' }) %>
+<%- include('Partials/csrfMeta') %>
+</head>
+
+<body class="institucional">
+  <%- include('Partials/topoInstitucional') %>
+
+  <main class="institucional-conteudo">
+    <section class="institucional-cartao nao-encontrada">
+      <%- include('Partials/mascote', { ave: 'araponga', tamanho: 150 }) %>
+      <p class="nao-encontrada__codigo" aria-hidden="true">429</p>
+      <h1 class="institucional-titulo">Muitas tentativas</h1>
+      <p class="nao-encontrada__texto" role="alert"><%= mensagem %></p>
+      <a class="institucional-botao" href="<%= voltar %>">
+        <i class="ph ph-arrow-left" aria-hidden="true"></i> Voltar
+      </a>
+    </section>
+  </main>
+
+  <%- include('Partials/footer') %>
+</body>
+
+</html>

@@ -15,13 +15,14 @@ import {
 } from '../controllers/bicoController.js';
 import { exibirChatCandidatura, listarNovasMensagensChat, enviarMensagemChat } from '../controllers/chatController.js';
 import { requireAuth, requireRole } from '../middleware/authMiddleware.js';
+import { limitarChat, limitarPublicacao } from '../middleware/limitesMiddleware.js';
 
 const router = express.Router();
 
 // Publicação e gerenciamento de bicos pelo Contratante
 router.get('/ativos', requireAuth, requireRole('contratante'), exibirBicosAtivosContratante);
 router.get('/novo', requireAuth, requireRole('contratante'), exibirFormularioPublicar);
-router.post('/novo', requireAuth, requireRole('contratante'), cadastrarBico);
+router.post('/novo', limitarPublicacao, requireAuth, requireRole('contratante'), cadastrarBico);
 
 // Candidaturas - Ações do Contratante
 router.get('/:id/candidatos', requireAuth, requireRole('contratante'), exibirGerenciamentoBico);
@@ -31,7 +32,7 @@ router.post('/:id/finalizar', requireAuth, requireRole('contratante'), finalizar
 router.post('/:id/avaliacao', requireAuth, requireRole('contratante', 'trabalhador'), salvarAvaliacaoBico);
 router.get('/candidaturas/:candidatura_id/chat', requireAuth, exibirChatCandidatura);
 router.get('/candidaturas/:candidatura_id/chat/mensagens', requireAuth, listarNovasMensagensChat);
-router.post('/candidaturas/:candidatura_id/chat/mensagens', requireAuth, enviarMensagemChat);
+router.post('/candidaturas/:candidatura_id/chat/mensagens', limitarChat, requireAuth, enviarMensagemChat);
 
 // Candidaturas - Ação do Trabalhador
 router.post('/candidatar', requireAuth, requireRole('trabalhador'), candidatarAoBico);

@@ -55,9 +55,9 @@ Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run
 
 ## Fatia 6 · US4: limite de pedidos (PR 6)
 
-- [ ] T022 Testes: passar do limite dá 429 com a mensagem em português e nada é gravado; janela vencida volta a funcionar
-- [ ] T023 `middleware/limitesMiddleware.js` com `express-rate-limit`, valores no `.env.example`; aplicar em cadastro, publicar, chat, CEP (e deixar pronto para reenvio e "esqueci")
-- [ ] T024 `playwright.config.js` com limites altos para os E2E
+- [x] T022 Testes: passar do limite dá 429 com a mensagem em português e nada é gravado; janela vencida volta a funcionar
+- [x] T023 `middleware/limitesMiddleware.js` com `express-rate-limit`, valores no `.env.example`; aplicar em cadastro, publicar, chat, CEP (e deixar pronto para reenvio e "esqueci")
+- [x] T024 `playwright.config.js` com limites altos para os E2E
 
 ## Fatia 7 · US5a: envio de e-mail e confirmação de cadastro (PR 7)
 
