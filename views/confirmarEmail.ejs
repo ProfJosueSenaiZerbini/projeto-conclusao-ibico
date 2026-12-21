@@ -15,6 +15,7 @@
     vencido: { titulo: 'Este link venceu', texto: 'O link de confirmação vale por 24 horas. Entre na sua conta e use o botão "Reenviar e-mail de confirmação" para receber outro.', ave: 'araponga' },
     invalido: { titulo: 'Link inválido', texto: 'Este link não existe ou foi trocado por um mais novo. Entre na sua conta e use o botão "Reenviar e-mail de confirmação" para receber outro.', ave: 'araponga' },
     envio_falhou: { titulo: 'Não conseguimos enviar o e-mail agora', texto: 'Tente reenviar em alguns minutos.', ave: 'araponga' },
+    bloqueado: { titulo: 'Falta confirmar seu e-mail', texto: (typeof mensagem !== 'undefined' && mensagem) || 'Confirme seu e-mail para continuar.', ave: 'araponga', reenviar: true },
     erro: { titulo: 'Não conseguimos confirmar agora', texto: 'Tente abrir o link de novo em alguns minutos.', ave: 'araponga' }
   };
   const resultado = textos[estado] || textos.erro;
@@ -31,6 +32,12 @@
       <%- include('Partials/mascote', { ave: resultado.ave, tamanho: 150 }) %>
       <h1 class="institucional-titulo"><%= resultado.titulo %></h1>
       <p class="nao-encontrada__texto" role="status"><%= resultado.texto %></p>
+      <% if (resultado.reenviar) { %>
+        <form action="/reenviar-confirmacao" method="POST" class="institucional-form-reenviar">
+          <%- include('Partials/csrfCampo') %>
+          <button type="submit" class="institucional-botao" id="confirmar-email-reenviar">Reenviar e-mail de confirmação</button>
+        </form>
+      <% } %>
       <a class="institucional-botao" href="<%= destino %>" id="confirmar-email-voltar">
         <i class="ph ph-arrow-left" aria-hidden="true"></i> <%= rotulo %>
       </a>

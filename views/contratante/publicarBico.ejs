@@ -46,7 +46,7 @@
       </section>
 
       <% if (erro) { %>
-        <%- include('../Partials/alerta', { alerta: { tipo: 'erro', mensagem: erro }, area: 'contratante' }) %>
+        <%- include('../Partials/alerta', { alerta: { tipo: 'erro', mensagem: erro, reenviar: typeof reenviarEmail !== 'undefined' && reenviarEmail }, area: 'contratante' }) %>
         <% } %>
 
           <%

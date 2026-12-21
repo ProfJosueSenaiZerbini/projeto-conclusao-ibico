@@ -1,4 +1,9 @@
 import db from '../config/database.js';
+import {
+    emailConfirmado,
+    MENSAGEM_CANDIDATAR_SEM_EMAIL,
+    MENSAGEM_PUBLICAR_SEM_EMAIL
+} from '../services/emailConfirmado.js';
 import { definirAlerta } from '../middleware/sessaoMiddleware.js';
 import { comRetentativa } from '../config/transacao.js';
 import {
@@ -77,7 +82,7 @@ export const MENSAGEM_CEP_INDISPONIVEL = 'Não conseguimos verificar o CEP agora
 // a partir da consulta (buscarCep), nunca do req.body. Do formulário vêm só cep, numero e complemento —
 // exceto no CEP geral de cidade pequena (consulta sem rua/bairro), em que rua e bairro digitados são aceitos.
 export const criarCadastradorBico =
-    (banco, buscarCep = buscarEnderecoPorCep, agora = () => new Date()) =>
+    (banco, buscarCep = buscarEnderecoPorCep, agora = () => new Date(), { conferirEmail = emailConfirmado } = {}) =>
     async (req, res) => {
         // Sem Content-Type reconhecido o Express 5 deixa req.body indefinido.
         const { titulo, descricao, valor, data_servico, horario, cep, numero, complemento } = req.body || {};
@@ -87,13 +92,24 @@ export const criarCadastradorBico =
             return res.redirect('/login');
         }
 
-        const responderErro = (erro, status = 400) =>
+        const responderErro = (erro, status = 400, extra = {}) =>
             res.status(status).render('contratante/publicarBico', {
                 usuario: req.session.usuario,
                 erro,
                 valores: valoresDoFormularioBico(req.body),
-                dataMinima: hojeEmSaoPaulo(agora())
+                dataMinima: hojeEmSaoPaulo(agora()),
+                ...extra
             });
+
+        // Sem e-mail confirmado não publica (FR-009). Vale aqui no servidor, antes de validar ou gravar qualquer coisa.
+        try {
+            if (!(await conferirEmail(banco, contratante_id))) {
+                return responderErro(MENSAGEM_PUBLICAR_SEM_EMAIL, 403, { reenviarEmail: true });
+            }
+        } catch (erro) {
+            console.error('Erro ao conferir o e-mail antes de publicar:', erro?.code || 'erro inesperado');
+            return res.status(500).send('Erro ao publicar o bico. Tente novamente.');
+        }
 
         if (!validarTituloBico(titulo)) {
             return responderErro('O título deve ter entre 3 e 100 caracteres.');
@@ -393,93 +409,112 @@ export const exibirBicosAtivosContratante = async (req, res) => {
 // =========================================================================
 
 // 1. Trabalhador se candidata a um bico (RF008)
-export const candidatarAoBico = async (req, res) => {
-    const { bico_id, mensagem } = req.body || {};
+export const criarCandidatadorAoBico =
+    (banco, { conferirEmail = emailConfirmado } = {}) =>
+    async (req, res) => {
+        const { bico_id, mensagem } = req.body || {};
 
-    // Trata a leitura do ID do trabalhador a partir da sessão
-    const trabalhador_id = req.session?.usuario?.id || req.session?.usuario?.id_usuario;
+        // Trata a leitura do ID do trabalhador a partir da sessão
+        const trabalhador_id = req.session?.usuario?.id || req.session?.usuario?.id_usuario;
 
-    if (!trabalhador_id) {
-        return res.redirect('/login');
-    }
-
-    const bicoIdNum = Number(bico_id);
-    const trabalhadorIdNum = Number(trabalhador_id);
-
-    if (
-        !Number.isSafeInteger(bicoIdNum) ||
-        bicoIdNum <= 0 ||
-        !Number.isSafeInteger(trabalhadorIdNum) ||
-        trabalhadorIdNum <= 0
-    ) {
-        return res.status(400).send('Identificador de bico ou trabalhador inválido.');
-    }
-
-    if (mensagem != null && typeof mensagem !== 'string') {
-        return res.status(400).send('A mensagem da candidatura deve ser um texto.');
-    }
-
-    if (!validarMensagemCandidatura(mensagem)) {
-        return res
-            .status(400)
-            .send(`A mensagem da candidatura deve ter no máximo ${LIMITE_MENSAGEM_CANDIDATURA} caracteres.`);
-    }
-
-    let connection;
-    let transacaoAtiva = false;
-    try {
-        connection = await db.getConnection();
-        await connection.beginTransaction();
-        transacaoAtiva = true;
-
-        const resBicos = await connection.query("SELECT id FROM bicos WHERE id = ? AND status = 'Aberto' FOR UPDATE", [
-            bicoIdNum
-        ]);
-
-        const bico = obterPrimeiraLinha(resBicos);
-
-        if (!bico) {
-            await connection.rollback();
-            transacaoAtiva = false;
-            return res.status(400).send('Este bico não está disponível para candidaturas.');
+        if (!trabalhador_id) {
+            return res.redirect('/login');
         }
 
-        const resInsert = await connection.query(
-            "INSERT INTO candidaturas (bico_id, trabalhador_id, mensagem, status) VALUES (?, ?, ?, 'Pendente')",
-            [bicoIdNum, trabalhadorIdNum, normalizarMensagemCandidatura(mensagem) || null]
-        );
+        const bicoIdNum = Number(bico_id);
+        const trabalhadorIdNum = Number(trabalhador_id);
 
-        const result = obterLinhas(resInsert);
-        const candidaturaId = result.insertId;
+        if (
+            !Number.isSafeInteger(bicoIdNum) ||
+            bicoIdNum <= 0 ||
+            !Number.isSafeInteger(trabalhadorIdNum) ||
+            trabalhadorIdNum <= 0
+        ) {
+            return res.status(400).send('Identificador de bico ou trabalhador inválido.');
+        }
 
-        await connection.query(
-            `INSERT INTO historico_candidaturas (candidatura_id, status_anterior, status_novo, alterado_por, observacao)
-             VALUES (?, NULL, 'Pendente', ?, 'Trabalhador candidatou-se à vaga')`,
-            [candidaturaId, trabalhadorIdNum]
-        );
+        if (mensagem != null && typeof mensagem !== 'string') {
+            return res.status(400).send('A mensagem da candidatura deve ser um texto.');
+        }
 
-        await connection.commit();
-        transacaoAtiva = false;
-        return res.redirect('/hometrabalhador');
-    } catch (erro) {
-        if (connection && transacaoAtiva) {
-            try {
-                await connection.rollback();
-            } catch (erroRollback) {
-                console.error('Erro ao reverter candidatura:', erroRollback);
+        if (!validarMensagemCandidatura(mensagem)) {
+            return res
+                .status(400)
+                .send(`A mensagem da candidatura deve ter no máximo ${LIMITE_MENSAGEM_CANDIDATURA} caracteres.`);
+        }
+
+        // Sem e-mail confirmado não se candidata (FR-009). Vale aqui no servidor, antes de abrir a transação.
+        try {
+            if (!(await conferirEmail(banco, trabalhadorIdNum))) {
+                return res.status(403).render('confirmarEmail', {
+                    estado: 'bloqueado',
+                    mensagem: MENSAGEM_CANDIDATAR_SEM_EMAIL,
+                    voltar: '/hometrabalhador'
+                });
             }
-        }
-        console.error('❌ DETALHE DO ERRO AO CANDIDATAR:', erro);
-
-        if (erro?.code === 'ER_DUP_ENTRY' || erro?.errno === 1062) {
-            return res.status(400).send('Você já se candidatou a este bico!');
+        } catch (erro) {
+            console.error('Erro ao conferir o e-mail antes de candidatar:', erro?.code || 'erro inesperado');
+            return res.status(500).send('Erro interno ao processar candidatura.');
         }
 
-        return res.status(500).send('Erro interno ao processar candidatura.');
-    } finally {
-        connection?.release();
-    }
-};
+        let connection;
+        let transacaoAtiva = false;
+        try {
+            connection = await banco.getConnection();
+            await connection.beginTransaction();
+            transacaoAtiva = true;
+
+            const resBicos = await connection.query(
+                "SELECT id FROM bicos WHERE id = ? AND status = 'Aberto' FOR UPDATE",
+                [bicoIdNum]
+            );
+
+            const bico = obterPrimeiraLinha(resBicos);
+
+            if (!bico) {
+                await connection.rollback();
+                transacaoAtiva = false;
+                return res.status(400).send('Este bico não está disponível para candidaturas.');
+            }
+
+            const resInsert = await connection.query(
+                "INSERT INTO candidaturas (bico_id, trabalhador_id, mensagem, status) VALUES (?, ?, ?, 'Pendente')",
+                [bicoIdNum, trabalhadorIdNum, normalizarMensagemCandidatura(mensagem) || null]
+            );
+
+            const result = obterLinhas(resInsert);
+            const candidaturaId = result.insertId;
+
+            await connection.query(
+                `INSERT INTO historico_candidaturas (candidatura_id, status_anterior, status_novo, alterado_por, observacao)
+             VALUES (?, NULL, 'Pendente', ?, 'Trabalhador candidatou-se à vaga')`,
+                [candidaturaId, trabalhadorIdNum]
+            );
+
+            await connection.commit();
+            transacaoAtiva = false;
+            return res.redirect('/hometrabalhador');
+        } catch (erro) {
+            if (connection && transacaoAtiva) {
+                try {
+                    await connection.rollback();
+                } catch (erroRollback) {
+                    console.error('Erro ao reverter candidatura:', erroRollback);
+                }
+            }
+            console.error('❌ DETALHE DO ERRO AO CANDIDATAR:', erro);
+
+            if (erro?.code === 'ER_DUP_ENTRY' || erro?.errno === 1062) {
+                return res.status(400).send('Você já se candidatou a este bico!');
+            }
+
+            return res.status(500).send('Erro interno ao processar candidatura.');
+        } finally {
+            connection?.release();
+        }
+    };
+
+export const candidatarAoBico = criarCandidatadorAoBico(db);
 
 // 3. Contratante escolhe ou recusa um candidato (RF005 / US13)
 const obterLinhas = (resultado) => (Array.isArray(resultado?.[0]) ? resultado[0] : resultado);

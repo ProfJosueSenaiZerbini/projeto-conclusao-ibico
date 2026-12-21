@@ -390,7 +390,10 @@ const publicar = async (corpo, buscarCep) => {
         return buscarCep(cep);
     };
     const res = criarRespostaFalsa();
-    await criarCadastradorBico(banco, buscar)({ body: corpo, session: { usuario: CONTRATANTE } }, res);
+    await criarCadastradorBico(banco, buscar, undefined, { conferirEmail: async () => true })(
+        { body: corpo, session: { usuario: CONTRATANTE } },
+        res
+    );
     return { res, banco, chamadasCep };
 };
 
