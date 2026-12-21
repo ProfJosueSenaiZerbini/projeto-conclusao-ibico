@@ -61,13 +61,13 @@ Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run
 
 ## Fatia 7 · US5a: envio de e-mail e confirmação de cadastro (PR 7)
 
-- [ ] T025 Migração 007: `tokens_usuario` e `usuarios.email_confirmado_em` (contas existentes = `NOW()`)
-- [ ] T026 Testes + `services/tokens.js` (gera, guarda sha256, valida validade/uso único/tipo)
-- [ ] T027 Testes + `services/email.js` (`nodemailer`; `EMAIL_FAKE` em memória; ignorado em produção); rota `GET /_teste/emails` só com `EMAIL_FAKE=1`
-- [ ] T028 Cadastro gera token de 24 h e manda o link; rota `/confirmar-email`; aviso + botão "reenviar" (com limite)
-- [ ] T029 Testes + bloqueio de publicar bico e de se candidatar sem e-mail confirmado (controller)
-- [ ] T030 `tests/e2e/support/cenario.js` e `scripts/preparar-demo.js` confirmam o e-mail pelo `/_teste/emails`; `playwright.config.js` com `EMAIL_FAKE=1`; rodar todos os E2E e a demo
-- [ ] T031 `.env.example` com as variáveis de SMTP explicadas
+- [x] T025 Migração 007: `tokens_usuario` e `usuarios.email_confirmado_em` (contas existentes = `NOW()`)
+- [x] T026 Testes + `services/tokens.js` (gera, guarda sha256, valida validade/uso único/tipo)
+- [x] T027 Testes + `services/email.js` (`nodemailer`; `EMAIL_FAKE` em memória; ignorado em produção); rota `GET /_teste/emails` só com `EMAIL_FAKE=1`
+- [x] T028 Cadastro gera token de 24 h e manda o link; rota `/confirmar-email`; aviso + botão "reenviar" (com limite)
+- [x] T029 Testes + bloqueio de publicar bico e de se candidatar sem e-mail confirmado (controller)
+- [x] T030 `tests/e2e/support/cenario.js` e `scripts/preparar-demo.js` confirmam o e-mail pelo `/_teste/emails`; `playwright.config.js` com `EMAIL_FAKE=1`; rodar todos os E2E e a demo
+- [x] T031 `.env.example` com as variáveis de SMTP explicadas
 
 ## Fatia 8 · US5b: esqueci minha senha e senha de 8+ (PR 8)
 
