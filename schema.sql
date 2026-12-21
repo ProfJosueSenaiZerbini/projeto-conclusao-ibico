@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     tipo_perfil VARCHAR(50) NOT NULL,
     saldo_simulado DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    email_confirmado_em DATETIME NULL,
     CONSTRAINT chk_usuarios_saldo CHECK (saldo_simulado >= 0),
     CONSTRAINT chk_usuarios_idade CHECK (idade BETWEEN 18 AND 90)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -202,9 +203,26 @@ CREATE TABLE IF NOT EXISTS tentativas_login (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
+-- Tokens de e-mail (confirmar cadastro etc.) e usuarios.email_confirmado_em (migração 007).
+-- Só o sha256 do token fica no banco; `expira_em` é calculado pelo próprio banco (NOW()).
+CREATE TABLE IF NOT EXISTS tokens_usuario (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    tipo ENUM('confirmar_email', 'redefinir_senha', 'confirmar_novo_email') NOT NULL,
+    hash_token CHAR(64) NOT NULL,
+    expira_em DATETIME NOT NULL,
+    usado_em DATETIME NULL,
+    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE KEY uq_tokens_usuario_hash (hash_token),
+    INDEX idx_tokens_usuario_usuario_tipo (usuario_id, tipo),
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
 -- Controle de versão do banco (usado por `npm run migrar`).
--- O schema.sql já traz tudo das migrações 001 a 006, então elas entram como aplicadas.
--- Migrações novas (007 em diante) são aplicadas pelo `npm run migrar`.
+-- O schema.sql já traz tudo das migrações 001 a 007, então elas entram como aplicadas.
+-- Migrações novas (008 em diante) são aplicadas pelo `npm run migrar`.
 CREATE TABLE IF NOT EXISTS versao_banco (
     nome VARCHAR(100) PRIMARY KEY,
     aplicada_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -216,4 +234,5 @@ INSERT IGNORE INTO versao_banco (nome) VALUES
     ('003_endereco_bico.sql'),
     ('004_foto_perfil.sql'),
     ('005_notificacoes.sql'),
-    ('006_sessoes_tentativas_login.sql');
+    ('006_sessoes_tentativas_login.sql'),
+    ('007_tokens_email_confirmado.sql');
