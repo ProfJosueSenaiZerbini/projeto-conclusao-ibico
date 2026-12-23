@@ -283,6 +283,70 @@ button.institucional-botao {
   margin-top: 28px;
 }
 
+/* ---------- formulário das páginas de senha (esqueci / nova senha) ---------- */
+.institucional-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 380px;
+  margin: 24px auto 0;
+  text-align: left;
+}
+
+.institucional-form label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--contratante-musgo);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.institucional-form input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 10px;
+  color: var(--cor-texto);
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.institucional-form input:focus-visible {
+  outline: 2px solid var(--contratante-verde);
+  outline-offset: 2px;
+}
+
+.institucional-form .institucional-botao {
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.institucional-form__ajuda {
+  display: block;
+  margin-top: 4px;
+  color: var(--cor-texto-mudo);
+  font-size: 13px;
+}
+
+.institucional-form__erro {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--erro-borda);
+  border-radius: 10px;
+  background: var(--erro-fundo);
+  color: var(--erro-escuro);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.institucional-link-secundario {
+  display: inline-block;
+  margin-top: 18px;
+  color: var(--contratante-verde);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 /* ---------- telas pequenas ---------- */
 @media (max-width: 600px) {
   .institucional-topo__inner {

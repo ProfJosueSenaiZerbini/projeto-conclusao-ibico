@@ -71,6 +71,6 @@ export const limitarCadastro = criarLimitador('cadastro');
 export const limitarPublicacao = criarLimitador('publicacao');
 export const limitarChat = criarLimitador('chat');
 export const limitarCep = criarLimitador('cep');
-// Prontos para as fatias 7 e 8 (reenvio da confirmação e "esqueci minha senha"); ainda sem rota.
+// Reenvio da confirmação (fatia 7) e "esqueci minha senha" (fatia 8).
 export const limitarReenvio = criarLimitador('reenvio');
 export const limitarEsqueciSenha = criarLimitador('esqueci');
