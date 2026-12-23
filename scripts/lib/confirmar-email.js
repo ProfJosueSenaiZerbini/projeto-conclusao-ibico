@@ -32,3 +32,19 @@ export const confirmarEmailPeloTeste = async (request, base, email) => {
         throw new Error(`Confirmar o e-mail de ${email} respondeu ${resposta.status()}.`);
     }
 };
+
+// O caminho (/redefinir-senha?token=...) do e-mail de "esqueci minha senha" mais recente enviado para `email`, ou null.
+export const ultimoLinkDeRedefinicao = async (request, base, email) => {
+    const resposta = await request.get(`${base}/_teste/emails?para=${encodeURIComponent(email)}`);
+    if (resposta.status() !== 200) {
+        throw new Error(
+            `GET /_teste/emails respondeu ${resposta.status()}: suba o servidor com EMAIL_FAKE=1 e NODE_ENV diferente de production.`
+        );
+    }
+    const { emails } = await resposta.json();
+    for (const mensagem of [...emails].reverse()) {
+        const achado = /\/redefinir-senha\?token=[0-9a-f]{64}/.exec(mensagem.texto);
+        if (achado) return achado[0];
+    }
+    return null;
+};
