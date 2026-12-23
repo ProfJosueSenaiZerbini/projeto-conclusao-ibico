@@ -71,10 +71,10 @@ Regra: teste primeiro em toda tarefa de código. Cada fatia termina com `npm run
 
 ## Fatia 8 · US5b: esqueci minha senha e senha de 8+ (PR 8)
 
-- [ ] T032 Testes + senha nova com mínimo de 8 em cadastro, troca e redefinição (`usuarioValidation.js`); login com senha antiga continua
-- [ ] T033 Telas "esqueci minha senha" e "nova senha"; mesma mensagem exista ou não o e-mail; token de 1 h, uso único
-- [ ] T034 Redefinir encerra as outras sessões da conta (apaga em `sessoes`) e renova a atual
-- [ ] T035 E2E: esqueci → link → senha nova → entrar
+- [x] T032 Testes + senha nova com mínimo de 8 em cadastro, troca e redefinição (`usuarioValidation.js`); login com senha antiga continua
+- [x] T033 Telas "esqueci minha senha" e "nova senha"; mesma mensagem exista ou não o e-mail; token de 1 h, uso único
+- [x] T034 Redefinir encerra as outras sessões da conta (apaga em `sessoes`) e renova a atual
+- [x] T035 E2E: esqueci → link → senha nova → entrar
 
 ## Fatia 9 · US6: troca de e-mail com senha e fotos sem GPS (PR 9)
 
