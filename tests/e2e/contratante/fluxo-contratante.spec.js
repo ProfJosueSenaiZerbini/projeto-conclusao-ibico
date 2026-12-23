@@ -6,7 +6,7 @@ test.describe('Fluxo Completo E2E - Área do Contratante (iBico)', () => {
     // Conta fictícia criada pelo próprio teste (o banco pode estar vazio).
     const contratante = {
         email: `contratante_fluxo_${Date.now()}@gmail.com`,
-        senha: '123456'
+        senha: '12345678'
     };
 
     test.beforeAll(async ({ browser }) => {

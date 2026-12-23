@@ -114,7 +114,7 @@ export const criarAtualizadorSenha =
         if (![senhaAtual, novaSenha, confirmarNovaSenha].every((v) => typeof v === 'string' && v.length))
             return res.status(400).send('Por favor, preencha todos os campos de senha.');
         if (!validarSenha(novaSenha))
-            return res.status(400).send('A nova senha deve ter ao menos 6 caracteres e no máximo 72 bytes.');
+            return res.status(400).send('A nova senha deve ter ao menos 8 caracteres e no máximo 72 bytes.');
         if (novaSenha !== confirmarNovaSenha) return res.status(400).send('A nova senha e a confirmacao nao conferem.');
         try {
             const rows = await banco.query('SELECT senha FROM usuarios WHERE id = ?', [Number(id)]);

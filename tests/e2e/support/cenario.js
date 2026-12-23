@@ -10,7 +10,7 @@ import { confirmarEmailPeloTeste } from '../../../scripts/lib/confirmar-email.js
 export { postar, confirmarEmailPeloTeste };
 
 export const BASE = 'http://localhost:3000';
-export const SENHA = '123456';
+export const SENHA = '12345678';
 
 let contador = 0;
 export const sufixoUnico = () => `${Date.now()}_${process.pid}_${++contador}_${Math.floor(Math.random() * 1e6)}`;

@@ -75,7 +75,7 @@ export const criarCadastradorUsuario =
         }
 
         if (!validarSenha(body.senha)) {
-            return mostrarErro('A senha deve ter ao menos 6 caracteres e no máximo 72 bytes.');
+            return mostrarErro('A senha deve ter ao menos 8 caracteres e no máximo 72 bytes.');
         }
 
         if (typeof body.confirmarSenha !== 'string' || !body.confirmarSenha) {

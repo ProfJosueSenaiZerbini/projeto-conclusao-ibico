@@ -95,7 +95,7 @@ test('deve realizar o cadastro e o login com sucesso como Contratante', async ({
 
     const cpfAleatorio = gerarCpfDeUmNove();
     const emailDinamico = `contratante_${Date.now()}@gmail.com`;
-    const senhaPadrao = '123456';
+    const senhaPadrao = '12345678';
 
     await page.locator('#cardContratante').click();
     await expect(page.locator('#tipoPerfilInput')).toHaveValue('Contratante');
@@ -125,7 +125,7 @@ test('deve realizar o cadastro e o login com sucesso como Trabalhador', async ({
 
     const cpfAleatorio = gerarCpfDeUmNove();
     const emailDinamico = `trabalhador_${Date.now()}@gmail.com`;
-    const senhaPadrao = '123456';
+    const senhaPadrao = '12345678';
 
     await page.locator('#cardTrabalhador').click();
     await page.locator('#nome').fill('Trabalhador Teste E2E');

@@ -25,7 +25,7 @@ const entrarPelaTela = async (page, email, tipoPerfil) => {
     await page.goto(`${BASE}/login`, { waitUntil: 'domcontentloaded' });
     await page.locator(tipoPerfil === 'contratante' ? '#btnHire' : '#btnWork').click();
     await page.locator('input[name="email"]').fill(email);
-    await page.locator('input[name="senha"]').fill('123456');
+    await page.locator('input[name="senha"]').fill('12345678');
     await page.locator('#submitBtn').click();
     await page.waitForURL(tipoPerfil === 'contratante' ? /\/homeContratante$/ : /\/hometrabalhador$/);
 };

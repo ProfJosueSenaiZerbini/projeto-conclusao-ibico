@@ -6,7 +6,7 @@ import { confirmarEmailPeloTeste, enderecoBico, postar } from '../support/cenari
 // Os dados são montados pelas rotas reais da aplicação, com contas fictícias novas a cada execução.
 // Requer o banco com o tipo ESTORNO (schema.sql atual ou migrations/001_estorno.sql).
 const BASE = 'http://localhost:3000';
-const SENHA = '123456';
+const SENHA = '12345678';
 const VALOR = 150;
 const OBSERVACAO = 'Bico cancelado pelo contratante';
 
