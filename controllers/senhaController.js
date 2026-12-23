@@ -80,6 +80,11 @@ export const criarRedefinidorSenha =
                         'UPDATE usuarios SET senha = ?, email_confirmado_em = COALESCE(email_confirmado_em, NOW()) WHERE id = ?',
                         [hash, usuarioId]
                     );
+                    // Encerra todas as sessões da conta (o login fica em dados.usuario.id, em JSON). Na mesma
+                    // transação: se falhar, a senha e o token ficam como estavam.
+                    await conexao.query("DELETE FROM sessoes WHERE JSON_VALUE(dados, '$.usuario.id') = ?", [
+                        String(usuarioId)
+                    ]);
                 }
             );
 

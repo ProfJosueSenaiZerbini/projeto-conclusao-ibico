@@ -55,7 +55,7 @@ export const criarBancoFalso = ({ usuarios = [] } = {}) => {
                 if (banco.falharAoApagarSessoes) throw new Error('falha ao apagar as sessões');
                 const [usuarioId] = params;
                 const antes = sessoes.length;
-                sessoes = sessoes.filter((s) => s.usuarioId !== usuarioId);
+                sessoes = sessoes.filter((s) => s.usuarioId !== Number(usuarioId));
                 return { affectedRows: antes - sessoes.length };
             }
             if (comando === 'UPDATE' && emUsuarios && /SET senha/i.test(sql)) {
