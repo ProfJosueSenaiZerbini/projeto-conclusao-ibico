@@ -9,7 +9,7 @@
 
 const PAGINA_COM_TOKEN = '/ajuda';
 const MENSAGEM_CSRF = 'Sua página ficou desatualizada';
-const ROTAS_QUE_MUDAM_A_SESSAO = /\/(login|cadastrar|logout)\/?$/i;
+const ROTAS_QUE_MUDAM_A_SESSAO = /\/(login|cadastrar|logout|redefinir-senha)\/?$/i;
 
 // request -> { origem, token }
 const guardados = new WeakMap();

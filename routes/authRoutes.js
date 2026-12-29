@@ -7,8 +7,14 @@ import {
     exibirHistoricoTrabalhador
 } from '../controllers/authController.js';
 import { requireAuth, requireRole } from '../middleware/authMiddleware.js';
-import { limitarCadastro, limitarReenvio } from '../middleware/limitesMiddleware.js';
+import { limitarCadastro, limitarEsqueciSenha, limitarReenvio } from '../middleware/limitesMiddleware.js';
 import { confirmarEmail, reenviarConfirmacao } from '../controllers/emailConfirmacaoController.js';
+import {
+    esqueciSenha,
+    formularioEsqueciSenha,
+    formularioRedefinicao,
+    redefinirSenha
+} from '../controllers/senhaController.js';
 import { contarBicosParaAvaliar } from '../controllers/avaliacaoRegras.js';
 
 const router = express.Router();
@@ -72,6 +78,12 @@ router.post('/login', logarUsuario);
 // Confirmação de e-mail: o link do e-mail (público: abre mesmo em outro navegador) e o botão "reenviar" (logado).
 router.get('/confirmar-email', confirmarEmail);
 router.post('/reenviar-confirmacao', limitarReenvio, requireAuth, reenviarConfirmacao);
+
+// Recuperação de senha (US5b)
+router.get('/esqueci-senha', formularioEsqueciSenha);
+router.post('/esqueci-senha', limitarEsqueciSenha, esqueciSenha);
+router.get('/redefinir-senha', formularioRedefinicao);
+router.post('/redefinir-senha', redefinirSenha);
 // Encerra a sessao atual antes de devolver o usuario para o login.
 router.post('/logout', (req, res) => {
     req.session.destroy((erro) => {

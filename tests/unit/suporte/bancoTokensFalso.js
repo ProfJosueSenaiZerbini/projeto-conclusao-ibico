@@ -8,6 +8,7 @@
 export const criarBancoFalso = ({ usuarios = [] } = {}) => {
     let tokens = [];
     let tabelaUsuarios = usuarios.map((u) => ({ email_confirmado_em: null, ...u }));
+    let sessoes = [];
     let proximoToken = 1;
     let proximoUsuario = 100;
 
@@ -22,6 +23,14 @@ export const criarBancoFalso = ({ usuarios = [] } = {}) => {
         get usuarios() {
             return tabelaUsuarios;
         },
+        // Sessões do Express na tabela `sessoes`: { sid, usuarioId } (o SQL real acha o usuário em dados.usuario.id).
+        get sessoes() {
+            return sessoes;
+        },
+        abrirSessao(sid, usuarioId) {
+            sessoes.push({ sid, usuarioId });
+        },
+        falharAoApagarSessoes: false,
         query: async (sql, params = []) => {
             banco.consultas.push({ sql, params });
             const comando = sql.trim().split(/\s+/)[0].toUpperCase();
@@ -42,6 +51,22 @@ export const criarBancoFalso = ({ usuarios = [] } = {}) => {
                 });
                 return { affectedRows: 1, insertId: BigInt(id) };
             }
+            if (comando === 'DELETE' && /\bsessoes\b/i.test(sql)) {
+                if (banco.falharAoApagarSessoes) throw new Error('falha ao apagar as sessões');
+                const [usuarioId] = params;
+                const antes = sessoes.length;
+                sessoes = sessoes.filter((s) => s.usuarioId !== Number(usuarioId));
+                return { affectedRows: antes - sessoes.length };
+            }
+            if (comando === 'UPDATE' && emUsuarios && /SET senha/i.test(sql)) {
+                // SET senha = ?, email_confirmado_em = COALESCE(email_confirmado_em, NOW()) WHERE id = ?
+                const [hash, id] = params;
+                const usuario = tabelaUsuarios.find((u) => u.id === id);
+                if (!usuario) return { affectedRows: 0 };
+                usuario.senha = hash;
+                if (usuario.email_confirmado_em === null) usuario.email_confirmado_em = banco.agora;
+                return { affectedRows: 1 };
+            }
             if (comando === 'UPDATE' && emUsuarios) {
                 if (banco.falharAoConfirmarUsuario) throw new Error('falha ao gravar o usuário');
                 const [id] = params;
@@ -55,6 +80,9 @@ export const criarBancoFalso = ({ usuarios = [] } = {}) => {
                 if (/WHERE email = \? OR cpf/i.test(sql)) {
                     const [email, cpf] = params;
                     return tabelaUsuarios.filter((u) => u.email === email || u.cpf === cpf).map((u) => ({ id: u.id }));
+                }
+                if (/WHERE email = \?/i.test(sql)) {
+                    return tabelaUsuarios.filter((u) => u.email === params[0]).map((u) => ({ ...u }));
                 }
                 return tabelaUsuarios.filter((u) => u.id === params[0]).map((u) => ({ ...u }));
             }
@@ -114,7 +142,8 @@ export const criarBancoFalso = ({ usuarios = [] } = {}) => {
                 beginTransaction: async () => {
                     copia = {
                         tokens: tokens.map((l) => ({ ...l })),
-                        usuarios: tabelaUsuarios.map((u) => ({ ...u }))
+                        usuarios: tabelaUsuarios.map((u) => ({ ...u })),
+                        sessoes: sessoes.map((s) => ({ ...s }))
                     };
                 },
                 commit: async () => {
@@ -125,6 +154,7 @@ export const criarBancoFalso = ({ usuarios = [] } = {}) => {
                     if (copia) {
                         tokens = copia.tokens;
                         tabelaUsuarios = copia.usuarios;
+                        sessoes = copia.sessoes;
                     }
                     copia = null;
                 },

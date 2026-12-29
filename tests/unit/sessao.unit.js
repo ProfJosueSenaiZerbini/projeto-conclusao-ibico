@@ -173,7 +173,7 @@ const trocarSenha = async (banco, sessao, senhaAtual = 'antiga1') => {
         }
     };
     await criarAtualizadorSenha(banco, hasherFalso)(
-        { session: sessao, body: { senhaAtual, novaSenha: 'nova123', confirmarNovaSenha: 'nova123' } },
+        { session: sessao, body: { senhaAtual, novaSenha: 'nova1234', confirmarNovaSenha: 'nova1234' } },
         res
     );
     return res;

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <%- include('Partials/cabecaInstitucional', { titulo: 'Esqueci minha senha' }) %>
+<%- include('Partials/csrfMeta') %>
+</head>
+
+<body class="institucional">
+  <%- include('Partials/topoInstitucional') %>
+
+  <main class="institucional-conteudo">
+    <section class="institucional-cartao nao-encontrada">
+      <% if (estado === 'enviado') { %>
+        <%- include('Partials/mascote', { ave: 'tie', tamanho: 150 }) %>
+        <h1 class="institucional-titulo">Confira seu e-mail</h1>
+        <p class="nao-encontrada__texto" role="status" id="esqueci-mensagem">Se o e-mail existir, enviamos um link para criar uma senha nova. O link vale por 1 hora. Olhe também o spam.</p>
+        <a class="institucional-botao" href="/login" id="esqueci-voltar">
+          <i class="ph ph-arrow-left" aria-hidden="true"></i> Voltar para o login
+        </a>
+      <% } else { %>
+        <%- include('Partials/mascote', { ave: 'araponga', tamanho: 150 }) %>
+        <h1 class="institucional-titulo">Esqueci minha senha</h1>
+        <p class="nao-encontrada__texto">Informe o e-mail da sua conta e enviaremos um link para criar uma senha nova.</p>
+        <form action="/esqueci-senha" method="POST" class="institucional-form" id="form-esqueci">
+          <%- include('Partials/csrfCampo') %>
+          <% if (typeof erro !== 'undefined' && erro) { %>
+            <p class="institucional-form__erro" role="alert"><%= erro %></p>
+          <% } %>
+          <div>
+            <label for="esqueci-email">E-mail</label>
+            <input type="email" id="esqueci-email" name="email" required maxlength="100" autocomplete="email" placeholder="exemplo@ibico.com.br">
+          </div>
+          <button type="submit" class="institucional-botao" id="esqueci-enviar">Enviar link</button>
+        </form>
+        <a class="institucional-link-secundario" href="/login">Voltar para o login</a>
+      <% } %>
+    </section>
+  </main>
+
+  <%- include('Partials/footer') %>
+</body>
+
+</html>

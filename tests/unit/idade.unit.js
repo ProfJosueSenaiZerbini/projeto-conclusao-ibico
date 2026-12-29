@@ -65,8 +65,8 @@ const corpoCadastro = (idade) => ({
     email: 'maria.teste@exemplo.com',
     cpf: '529.982.247-25',
     idade,
-    senha: 'senha123',
-    confirmarSenha: 'senha123',
+    senha: 'senha1234',
+    confirmarSenha: 'senha1234',
     tipoPerfil: 'trabalhador',
     termos: 'on',
     maiorIdade: 'true'

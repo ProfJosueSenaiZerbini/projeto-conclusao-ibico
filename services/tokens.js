@@ -9,6 +9,7 @@ import { createHash, randomBytes } from 'node:crypto';
 export const TIPOS_TOKEN = Object.freeze(['confirmar_email', 'redefinir_senha', 'confirmar_novo_email']);
 
 export const DURACAO_CONFIRMAR_EMAIL_SEGUNDOS = 24 * 60 * 60;
+export const DURACAO_REDEFINIR_SENHA_SEGUNDOS = 60 * 60;
 
 const FORMATO_TOKEN = /^[0-9a-f]{64}$/;
 
@@ -79,4 +80,21 @@ export async function consumirTokenEmTransacao(banco, token, tipo, acao) {
     } finally {
         conexao.release();
     }
+}
+
+// Só confere o token, sem gastar (para mostrar o formulário de "nova senha"). Mesmas respostas de consumirToken.
+export async function verificarToken(banco, token, tipo) {
+    if (typeof token !== 'string' || !FORMATO_TOKEN.test(token)) return { ok: false, motivo: 'invalido' };
+
+    const [linha] = await banco.query(
+        `SELECT usuario_id, tipo, usado_em IS NOT NULL AS usado, expira_em <= NOW() AS vencido
+         FROM tokens_usuario WHERE hash_token = ?`,
+        [hashDoToken(token)]
+    );
+    if (!linha || linha.tipo !== tipo) return { ok: false, motivo: 'invalido' };
+
+    const usuarioId = Number(linha.usuario_id);
+    if (Number(linha.usado)) return { ok: false, motivo: 'usado', usuarioId };
+    if (Number(linha.vencido)) return { ok: false, motivo: 'vencido', usuarioId };
+    return { ok: true, usuarioId };
 }

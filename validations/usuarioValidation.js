@@ -56,7 +56,7 @@ export const validarNome = (nome, tamanhoMinimo = 1) => {
 };
 
 export const validarSenha = (senha) =>
-    typeof senha === 'string' && [...senha].length >= 6 && Buffer.byteLength(senha, 'utf8') <= 72;
+    typeof senha === 'string' && [...senha].length >= 8 && Buffer.byteLength(senha, 'utf8') <= 72;
 
 export const validarConfirmacaoSenha = (senha, confirmarSenha) =>
     typeof senha === 'string' && typeof confirmarSenha === 'string' && senha === confirmarSenha;

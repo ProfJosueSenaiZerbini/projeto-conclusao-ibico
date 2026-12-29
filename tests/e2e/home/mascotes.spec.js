@@ -143,8 +143,8 @@ test.describe('Seletor de perfil mostra só a ave do perfil', () => {
         await page.locator('#cEmail').fill(`mascote_${sufixoUnico()}@gmail.com`);
         await page.locator('#cpf').fill('123.456.789-00'); // CPF inválido
         await page.locator('#cIdade').fill('30');
-        await page.locator('#cSenha').fill('123456');
-        await page.locator('#cConfirma').fill('123456');
+        await page.locator('#cSenha').fill('12345678');
+        await page.locator('#cConfirma').fill('12345678');
         await page.locator('#termos').check();
         await page.locator('#idade').check();
         await page.locator('#btnSubmit').click();
@@ -251,7 +251,7 @@ test.describe('Movimento reduzido', () => {
         // Também no login com erro: o mascote triste fica na pose triste, mas sem animação.
         await page.goto(`${BASE}/login`, { waitUntil: 'domcontentloaded' });
         await page.locator('input[name="email"]').fill(`naoexiste_${sufixoUnico()}@gmail.com`);
-        await page.locator('input[name="senha"]').fill('123456');
+        await page.locator('input[name="senha"]').fill('12345678');
         await page.locator('#submitBtn').click();
         await expect(page.locator('#alerta-sistema .mascote.araponga')).toHaveClass(/estado-triste/);
         await aguardarQuadros(page);

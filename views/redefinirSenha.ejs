@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <%- include('Partials/cabecaInstitucional', { titulo: 'Nova senha' }) %>
+<%- include('Partials/csrfMeta') %>
+</head>
+
+<%
+  // Página do link "redefinir senha" do e-mail. Estados: formulario (token válido), redefinida e os de erro.
+  const textos = {
+    redefinida: { titulo: 'Senha alterada!', texto: 'Pronto! Agora entre com a sua senha nova. Por segurança, saímos da sua conta nos outros aparelhos.', ave: 'tie' },
+    vencido: { titulo: 'Este link venceu', texto: 'O link para criar senha nova vale por 1 hora. Peça outro em "Esqueci minha senha".', ave: 'araponga', novoLink: true },
+    usado: { titulo: 'Este link já foi usado', texto: 'Cada link vale uma vez só. Se precisar, peça outro em "Esqueci minha senha".', ave: 'araponga', novoLink: true },
+    invalido: { titulo: 'Link inválido', texto: 'Este link não existe ou foi trocado por um mais novo. Peça outro em "Esqueci minha senha".', ave: 'araponga', novoLink: true },
+    erro: { titulo: 'Não conseguimos agora', texto: 'Tente de novo em alguns minutos.', ave: 'araponga', novoLink: true }
+  };
+  const resultado = textos[estado];
+%>
+
+<body class="institucional">
+  <%- include('Partials/topoInstitucional') %>
+
+  <main class="institucional-conteudo">
+    <section class="institucional-cartao nao-encontrada">
+      <% if (estado === 'formulario') { %>
+        <%- include('Partials/mascote', { ave: 'araponga', tamanho: 150 }) %>
+        <h1 class="institucional-titulo">Crie uma senha nova</h1>
+        <form action="/redefinir-senha" method="POST" class="institucional-form" id="form-redefinir">
+          <%- include('Partials/csrfCampo') %>
+          <input type="hidden" name="token" value="<%= token %>">
+          <% if (typeof erro !== 'undefined' && erro) { %>
+            <p class="institucional-form__erro" role="alert"><%= erro %></p>
+          <% } %>
+          <div>
+            <label for="redefinir-senha">Senha nova</label>
+            <input type="password" id="redefinir-senha" name="senha" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="••••••••">
+            <small class="institucional-form__ajuda">No mínimo 8 caracteres.</small>
+          </div>
+          <div>
+            <label for="redefinir-confirma">Repita a senha nova</label>
+            <input type="password" id="redefinir-confirma" name="confirmarSenha" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="••••••••">
+          </div>
+          <button type="submit" class="institucional-botao" id="redefinir-enviar">Salvar senha nova</button>
+        </form>
+      <% } else { %>
+        <%- include('Partials/mascote', { ave: resultado.ave, tamanho: 150 }) %>
+        <h1 class="institucional-titulo"><%= resultado.titulo %></h1>
+        <p class="nao-encontrada__texto" role="status" id="redefinir-mensagem"><%= resultado.texto %></p>
+        <% if (resultado.novoLink) { %>
+          <a class="institucional-botao" href="/esqueci-senha" id="redefinir-pedir-outro">Pedir outro link</a>
+        <% } else { %>
+          <a class="institucional-botao" href="/login" id="redefinir-entrar">Entrar</a>
+        <% } %>
+      <% } %>
+    </section>
+  </main>
+
+  <%- include('Partials/footer') %>
+</body>
+
+</html>
